@@ -1,0 +1,8 @@
+# IDE
+.idea/
+.vscode/
+cmake-build-*/
+CMakeLists.txt
+
+# Claude Code
+.claude/
