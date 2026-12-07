@@ -48,7 +48,7 @@ static int parse_url(const char *s, struct url *u) {
     }
     if (!*host) return -1;
     snprintf(u->host, sizeof u->host, "%s", host);
-    snprintf(u->path, sizeof u->path, "%s", slash + 1);
+    snprintf(u->path, sizeof u->path, "%s", slash);
 
     const char *base = strrchr(u->path, '/');
     snprintf(u->file, sizeof u->file, "%s", base ? base + 1 : u->path);
