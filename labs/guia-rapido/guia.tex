@@ -19,7 +19,7 @@
 \newcommand{\tIVb}{\NB.253}     % tuxY4 if_e2
 \newcommand{\tII}{\NB.1}        % tuxY2
 \newcommand{\RCB}{\NB.254}      % RC ether2 (gateway da rede B para fora)
-\newcommand{\RCLAB}{172.16.1.61}% RC ether1 na rede do lab (172.16.1.Y1)
+\newcommand{\RCLAB}{172.16.1.61}% RC ether1: o guia (s. 51) diz 172.16.1.Y9; nós usámos .Y1 — segue o que o prof disser
 \newcommand{\LAB}{172.16.1.0}   % rede do lab (servidor FTP)
 \newcommand{\LABGW}{172.16.1.254}
 \newcommand{\FTP}{172.16.1.10}
@@ -142,18 +142,19 @@ Troca o cabo série para o RC. Liga \textbf{RC ether1 ao painel PY.24} (lab) e \
 /ip route print       (S = estática, DAC = ligada)
 /ip firewall nat print
 \end{cmd}
+\nota{O guia (s.~48--49) faz só \texttt{/system reset-configuration}: o RC fica com a config de fábrica, que \textbf{já tem NAT} (regra 0) mas põe a ether2 numa \texttt{bridge} com 192.168.88.1. Com \texttt{no-defaults=yes} começas limpo e a regra NAT que adicionas passa a ser a 0.}
 \nota{Sem \texttt{no-defaults} a ether2 fica numa \texttt{bridge} de fábrica com 192.168.88.1 e o firewall bloqueia: remove-a com \texttt{/interface bridge port remove [find interface=ether2]}.}
 
 \secc{5. Rotas nos tuxes para o lab}
 \begin{cmd}
 # tuxY3: tudo via tuxY4
 route add -net \LAB/24 gw \tIVa
-# tuxY4: tudo via RC
-route add default gw \RCB
+# tuxY4: rede do lab via RC
+route add -net \LAB/24 gw \RCB
 # tuxY2: A via tuxY4, resto via RC
 route add -net \LAB/24 gw \RCB
 \end{cmd}
-\nota{Para a Exp 6 (Internet/DNS) troca as rotas do lab por \texttt{route add default gw ...} (mesmo gateway). Antes apaga a default da rede de gestão: \texttt{route del default}. \texttt{Network is unreachable} = o gateway não está numa rede ligada.}
+\nota{O guia só pede rotas para 172.16.1.0/24: a rota por omissão (rede de gestão, if\_mng) fica como está, e o DNS sai por ela. \texttt{Network is unreachable} = o gateway não está numa rede ligada.}
 \begin{cmd}
 # teste, do tuxY3, salto a salto
 ping \tIVa ; ping \tIVb ; ping \tII
