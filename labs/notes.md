@@ -44,7 +44,7 @@ Ficheiros em `captures/expN/`. Exp 1 Ã© da bancada 3 (`172.16.30.0/24`). Exp 2â€
 
 ### What is the loopback interface and why is it important?
 
-![arp e route no Tux33](Screenshot%20from%202026-12-02%2012-13-22.png)
+![arp e route no Tux33](img/exp1-tux33-arp-route.png)
 
 ## Exp 2
 
