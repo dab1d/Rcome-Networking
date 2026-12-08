@@ -6,3 +6,13 @@ CMakeLists.txt
 
 # Claude Code
 .claude/
+
+# capturas > 100 MB (limite do GitHub)
+labs/captures/exp6/exp6-tux82-ftp-rcom-iso-abortado.pcapng
+labs/captures/exp6/exp6-tux83-ftp-rcom-iso-abortado.pcapng
+
+# LaTeX build
+*.aux
+*.log
+*.out
+*.toc
