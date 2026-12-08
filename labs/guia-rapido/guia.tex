@@ -1,0 +1,208 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.3cm]{geometry}
+\usepackage{lmodern,multicol,fancyvrb,xcolor,enumitem,booktabs}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}
+\pagestyle{empty}
+
+% ===================== PREENCHER NA AULA =====================
+% Muda só isto e recompila (pdflatex guia.tex). Os comandos saem já certos.
+\newcommand{\NA}{172.16.60}     % rede A (tuxY3 + tuxY4.if_e1), sem o último octeto
+\newcommand{\NB}{172.16.61}     % rede B (tuxY2 + tuxY4.if_e2 + RC.ether2)
+\newcommand{\MASK}{24}
+\newcommand{\BRA}{bridge60}     % nome da bridge da rede A
+\newcommand{\BRB}{bridge61}     % nome da bridge da rede B
+\newcommand{\tIII}{\NA.1}       % tuxY3
+\newcommand{\tIVa}{\NA.254}     % tuxY4 if_e1 (gateway da rede A)
+\newcommand{\tIVb}{\NB.253}     % tuxY4 if_e2
+\newcommand{\tII}{\NB.1}        % tuxY2
+\newcommand{\RCB}{\NB.254}      % RC ether2 (gateway da rede B para fora)
+\newcommand{\RCLAB}{172.16.1.61}% RC ether1 na rede do lab (172.16.1.Y1)
+\newcommand{\LAB}{172.16.1.0}   % rede do lab (servidor FTP)
+\newcommand{\LABGW}{172.16.1.254}
+\newcommand{\FTP}{172.16.1.10}
+\newcommand{\DNS}{10.227.20.3}
+% portas do SWITCH onde entra cada cabo (ver secção 0)
+\newcommand{\PIII}{ether3}      % tuxY3 if_e1
+\newcommand{\PIVa}{ether4}      % tuxY4 if_e1
+\newcommand{\PIVb}{ether5}      % tuxY4 if_e2
+\newcommand{\PII}{ether2}       % tuxY2 if_e1
+\newcommand{\PRC}{ether7}       % RC ether2
+% =============================================================
+
+\DefineVerbatimEnvironment{cmd}{Verbatim}{commandchars=\\\{\},fontsize=\footnotesize,
+  frame=leftline,framerule=1.5pt,rulecolor=\color{gray!50},xleftmargin=2pt,framesep=4pt}
+\newcommand{\secc}[1]{\par\medskip{\large\bfseries #1}\par\smallskip}
+\newcommand{\nota}[1]{{\small\color{red!60!black}$\triangleright$ #1}\par}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries RCOM Lab 2 --- guia rápido de comandos}\\[1pt]
+\small rede A = \texttt{\NA.0/\MASK} (\texttt{\BRA}) \quad rede B = \texttt{\NB.0/\MASK} (\texttt{\BRB}) \quad lab = \texttt{\LAB/24} \quad FTP = \texttt{\FTP}
+\end{center}
+\vspace{-6pt}
+{\footnotesize
+\begin{tabular}{@{}lllll@{}}\toprule
+Máquina & Interface & IP & Porta no switch & Gateway / notas\\\midrule
+tuxY3 & if\_e1 & \tIII/\MASK & \PIII{} (\BRA) & default via \tIVa\\
+tuxY4 & if\_e1 & \tIVa/\MASK & \PIVa{} (\BRA) & router Linux\\
+tuxY4 & if\_e2 & \tIVb/\MASK & \PIVb{} (\BRB) & default via \RCB\\
+tuxY2 & if\_e1 & \tII/\MASK & \PII{} (\BRB) & default via \RCB; A via \tIVb\\
+RC & ether2 & \RCB/\MASK & \PRC{} (\BRB) & rota A via \tIVb\\
+RC & ether1 & \RCLAB/24 & (painel PY.24, lab) & default via \LABGW; NAT\\\bottomrule
+\end{tabular}}
+
+\begin{multicols}{2}
+\secc{0. Antes de começar}
+\begin{itemize}
+\item Consola série: \textbf{GTKTerm}, \texttt{/dev/ttyS0}, \textbf{115200}, user \texttt{admin}, sem password. O mesmo cabo série serve o switch \emph{ou} o RC: troca-o de um para o outro.
+\item \textbf{Descobrir a porta de um tux}: seguir o cabo; ou no switch \texttt{/interface ethernet print} (flag \textbf{R} = link) e desligar um cabo de cada vez; ou comparar o MAC (\texttt{ifconfig}) com \texttt{/interface bridge host print}.
+\item O MikroTik grava tudo logo na flash: começa sempre com reset.
+\end{itemize}
+\begin{cmd}
+# switch E RC (consola série)
+/system reset-configuration no-defaults=yes   (y)
+# cada tux
+systemctl restart networking
+\end{cmd}
+
+\secc{1. IPs dos tuxes (Exp 1)}
+\begin{cmd}
+# tuxY3
+ifconfig if_e1 up
+ifconfig if_e1 \tIII/\MASK
+# tuxY4
+ifconfig if_e1 up
+ifconfig if_e1 \tIVa/\MASK
+ifconfig if_e2 up
+ifconfig if_e2 \tIVb/\MASK
+# tuxY2
+ifconfig if_e1 up
+ifconfig if_e1 \tII/\MASK
+# verificar
+ifconfig ; route -n ; arp -a
+\end{cmd}
+\nota{IP de interface/gateway nunca acaba em .0 (isso é o nome da rede). O /\MASK{} é obrigatório.}
+
+\secc{2. Bridges no switch (Exp 2)}
+\begin{cmd}
+/interface bridge add name=\BRA
+/interface bridge add name=\BRB
+# tirar da bridge default -> pôr na nova
+/interface bridge port remove [find interface=\PIII]
+/interface bridge port add bridge=\BRA interface=\PIII
+/interface bridge port remove [find interface=\PIVa]
+/interface bridge port add bridge=\BRA interface=\PIVa
+/interface bridge port remove [find interface=\PII]
+/interface bridge port add bridge=\BRB interface=\PII
+/interface bridge port remove [find interface=\PIVb]
+/interface bridge port add bridge=\BRB interface=\PIVb
+/interface bridge port remove [find interface=\PRC]
+/interface bridge port add bridge=\BRB interface=\PRC
+# verificar: coluna BRIDGE
+/interface bridge port print brief
+\end{cmd}
+\nota{Uma porta só está numa bridge: primeiro \texttt{remove}, depois \texttt{add}. Erro \emph{input does not match any value of bridge} = nome da bridge errado.}
+\begin{cmd}
+# teste Exp 2: broadcast só chega à mesma bridge
+ping -b \NA.255        # no tuxY3
+ping -b \NB.255        # no tuxY2
+\end{cmd}
+
+\secc{3. tuxY4 como router (Exp 3)}
+\begin{cmd}
+# tuxY4
+sysctl net.ipv4.ip_forward=1
+sysctl net.ipv4.icmp_echo_ignore_broadcasts=0
+iptables -P FORWARD ACCEPT ; iptables -F FORWARD
+# tuxY3: rede B via tuxY4
+route add -net \NB.0/\MASK gw \tIVa
+# tuxY2: rede A via tuxY4
+route add -net \NA.0/\MASK gw \tIVb
+# limpar ARP nos 3 e testar
+arp -d <ip>        (ou: ip neigh flush all)
+ping \tII            # do tuxY3
+\end{cmd}
+\nota{Os \texttt{sysctl} perdem-se num reboot. O tuxY4 não precisa de rotas para A nem B (estão ligadas).}
+
+\secc{4. Router comercial --- RC (Exp 4)}
+Troca o cabo série para o RC. Liga \textbf{RC ether1 ao painel PY.24} (lab) e \textbf{RC ether2 à porta \PRC{} do switch}.
+\begin{cmd}
+/system reset-configuration no-defaults=yes
+/ip address add address=\RCLAB/24 interface=ether1
+/ip address add address=\RCB/\MASK interface=ether2
+/ip route add dst-address=0.0.0.0/0 gateway=\LABGW
+/ip route add dst-address=\NA.0/\MASK gateway=\tIVb
+/ip firewall nat add chain=srcnat action=masquerade \textbackslash
+    out-interface=ether1
+# verificar
+/ip address print
+/ip route print       (S = estática, DAC = ligada)
+/ip firewall nat print
+\end{cmd}
+\nota{Sem \texttt{no-defaults} a ether2 fica numa \texttt{bridge} de fábrica com 192.168.88.1 e o firewall bloqueia: remove-a com \texttt{/interface bridge port remove [find interface=ether2]}.}
+
+\secc{5. Rotas nos tuxes para o lab}
+\begin{cmd}
+# tuxY3: tudo via tuxY4
+route add -net \LAB/24 gw \tIVa
+# tuxY4: tudo via RC
+route add default gw \RCB
+# tuxY2: A via tuxY4, resto via RC
+route add -net \LAB/24 gw \RCB
+\end{cmd}
+\nota{Para a Exp 6 (Internet/DNS) troca as rotas do lab por \texttt{route add default gw ...} (mesmo gateway). Antes apaga a default da rede de gestão: \texttt{route del default}. \texttt{Network is unreachable} = o gateway não está numa rede ligada.}
+\begin{cmd}
+# teste, do tuxY3, salto a salto
+ping \tIVa ; ping \tIVb ; ping \tII
+ping \RCB ; ping \RCLAB ; ping \FTP
+\end{cmd}
+
+\secc{6. ICMP Redirect (Exp 4, passo 4) --- no tuxY2}
+\begin{cmd}
+sysctl net.ipv4.conf.if_e1.accept_redirects=0
+sysctl net.ipv4.conf.all.accept_redirects=0
+route del -net \NA.0/\MASK gw \tIVb
+route add -net \NA.0/\MASK gw \RCB
+ping \tIII ; traceroute \tIII    # vai pelo RC
+route del -net \NA.0/\MASK gw \RCB
+route add -net \NA.0/\MASK gw \tIVb
+traceroute \tIII                 # vai pelo tuxY4
+# ligar redirects e repetir só com o RC
+sysctl net.ipv4.conf.if_e1.accept_redirects=1
+sysctl net.ipv4.conf.all.accept_redirects=1
+route del -net \NA.0/\MASK gw \tIVb
+route add -net \NA.0/\MASK gw \RCB
+ping \tIII                       # Redirect -> passa a ir direto
+\end{cmd}
+
+\secc{7. NAT (Exp 4, passos 5--7)}
+\begin{cmd}
+ping \FTP                     # tuxY3: responde
+/ip firewall nat disable 0    # RC: desliga NAT
+ping \FTP                     # tuxY3: sem resposta
+/ip firewall nat enable 0     # RC: volta a ligar
+\end{cmd}
+
+\secc{8. DNS (Exp 5) e FTP (Exp 6)}
+\begin{cmd}
+# em todos os tuxes
+echo "nameserver \DNS" > /etc/resolv.conf
+ping google.com
+# tuxY3 (e a meio, tuxY2 para a 2.ª ligação)
+./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/pub/...
+\end{cmd}
+\nota{Se o DNS falhar: 193.136.28.10, 193.136.28.9 ou 8.8.8.8.}
+
+\secc{9. Quando não dá}
+\begin{itemize}
+\item \texttt{From <o próprio tux> ... unreachable}: falta rota nesse tux.
+\item \texttt{From <gateway>}: o ARP do salto seguinte não responde (IP/porta/bridge errados).
+\item Timeout sem mensagem: falta a \textbf{rota de volta} (no RC ou no tux destino) ou é o NAT/firewall.
+\item Testa salto a salto (secção 5) e vê no switch \texttt{/interface bridge port print brief} e \texttt{/interface bridge host print}.
+\item Ping a broadcast sem resposta: \texttt{icmp\_echo\_ignore\_broadcasts=0}.
+\end{itemize}
+\end{multicols}
+\end{document}
