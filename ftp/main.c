@@ -1,4 +1,3 @@
-// download ftp://[<user>:<password>@]<host>/<url-path>   (RFC 1738 URL, RFC 959 FTP)
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <stdio.h>
@@ -19,12 +18,12 @@ static void die(const char *stage, const char *msg) {
     exit(1);
 }
 
-// ftp://[user:pass@]host/path -> struct url. Devolve 0 se for válido.
+// ftp://[user:pass@]host/path 
 static int parse_url(const char *s, struct url *u) {
     if (strncmp(s, "ftp://", 6) != 0) return -1;
     s += 6;
     const char *slash = strchr(s, '/');
-    if (!slash || !slash[1]) return -1;  // falta o caminho do ficheiro
+    if (!slash || !slash[1]) return -1;  
 
     char auth[MAX];
     size_t n = slash - s;
@@ -70,15 +69,12 @@ static int tcp_connect(const char *ip, int port) {
     return fd;
 }
 
-// Lê uma resposta completa (incluindo as multi-linha "ddd-") e devolve o código.
-// A última linha fica em `last`.
 static int read_reply(FILE *ctrl, char *last) {
     char line[MAX];
     if (!fgets(line, sizeof line, ctrl)) return -1;
     printf("< %s", line);
     int code = atoi(line);
     if (line[3] == '-') {
-        // multi-linha: termina na linha que começa por "ddd " com o mesmo código
         do {
             if (!fgets(line, sizeof line, ctrl)) return -1;
             printf("< %s", line);
@@ -88,7 +84,6 @@ static int read_reply(FILE *ctrl, char *last) {
     return code;
 }
 
-// Envia "cmd arg\r\n" e devolve o código da resposta.
 static int command(int fd, FILE *ctrl, const char *cmd, const char *arg, char *last) {
     char buf[MAX + 16];
     int n = arg ? snprintf(buf, sizeof buf, "%s %s\r\n", cmd, arg)
@@ -105,7 +100,6 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    // 1. DNS + ligação de controlo
     struct hostent *h = gethostbyname(u.host);
     if (!h) die("dns", "não foi possível resolver o host");
     char ip[INET_ADDRSTRLEN];
@@ -118,12 +112,10 @@ int main(int argc, char **argv) {
     char line[MAX];
     if (read_reply(ctrl, line) != 220) die("ligação", "o servidor não respondeu com 220");
 
-    // 2. login (331 = pede password; 230 = já entrou)
     int code = command(ctrl_fd, ctrl, "USER", u.user, line);
     if (code == 331) code = command(ctrl_fd, ctrl, "PASS", u.pass, line);
     if (code != 230) die("login", line);
 
-    // 3. modo binário + passivo
     if (command(ctrl_fd, ctrl, "TYPE", "I", line) != 200) die("type", line);
     if (command(ctrl_fd, ctrl, "PASV", NULL, line) != 227) die("pasv", line);
     int h1, h2, h3, h4, p1, p2;
@@ -138,11 +130,9 @@ int main(int argc, char **argv) {
     int data_fd = tcp_connect(data_ip, data_port);
     if (data_fd < 0) die("pasv", "connect à porta de dados falhou");
 
-    // 4. pedir o ficheiro (125/150 = vai começar a transferência)
     code = command(ctrl_fd, ctrl, "RETR", u.path, line);
     if (code != 150 && code != 125) die("retr", line);
 
-    // 5. guardar no diretório atual até o servidor fechar a ligação de dados
     FILE *out = fopen(u.file, "wb");
     if (!out) die("ficheiro", "não foi possível criar o ficheiro local");
     char buf[8192];
