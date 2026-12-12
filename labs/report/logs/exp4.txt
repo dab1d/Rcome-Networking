@@ -1,0 +1,34 @@
+## exp4/exp4-passo3-pings-good.pcapng
+   45  ec:75:0c:c2:17:49 172.16.61.254 > 8c:90:2d:fd:9a:47 172.16.60.1    63 ICMP  Echo (ping) reply id=0x5445, seq=1
+   46  8c:90:2d:fd:9a:47 172.16.60.1   > ec:75:0c:c2:17:49 172.16.61.254  64 ICMP  Echo (ping) request id=0x5445, seq=2
+
+## exp4/exp4-passo4-tux82-redirects-off.pcapng
+    2  ec:75:0c:c2:3c:f2 172.16.81.1   > 74:4d:28:eb:24:28 172.16.80.1    64 ICMP  Echo (ping) request id=0x3306, seq=1
+    3  8c:86:dd:84:da:a6 172.16.80.1   > ec:75:0c:c2:3c:f2 172.16.81.1    63 ICMP  Echo (ping) reply id=0x3306, seq=1
+    5  ec:75:0c:c2:3c:f2 172.16.81.1   > 74:4d:28:eb:24:28 172.16.80.1    64 ICMP  Echo (ping) request id=0x3306, seq=2
+    6  8c:86:dd:84:da:a6 172.16.80.1   > ec:75:0c:c2:3c:f2 172.16.81.1    63 ICMP  Echo (ping) reply id=0x3306, seq=2
+    7  ec:75:0c:c2:3c:f2 172.16.81.1   > 74:4d:28:eb:24:28 172.16.80.1    64 ICMP  Echo (ping) request id=0x3306, seq=3
+    8  74:4d:28:eb:24:28 172.16.81.254 > ec:75:0c:c2:3c:f2 172.16.81.1    64 ICMP  Redirect (Redirect for host)
+
+## exp4/exp4-passo4-tux82-redirects-on.pcapng
+  114  ec:75:0c:c2:3c:f2 172.16.81.1   > 74:4d:28:eb:24:28 172.16.80.1    64 ICMP  Echo (ping) request id=0x3d96, seq=1
+  115  74:4d:28:eb:24:28 172.16.81.1   > 8c:86:dd:84:da:a6 172.16.80.1    63 ICMP  Echo (ping) request id=0x3d96, seq=1
+  116  8c:86:dd:84:da:a6 172.16.80.1   > ec:75:0c:c2:3c:f2 172.16.81.1    63 ICMP  Echo (ping) reply id=0x3d96, seq=1
+  118  ec:75:0c:c2:3c:f2 172.16.81.1   > 74:4d:28:eb:24:28 172.16.80.1    64 ICMP  Echo (ping) request id=0x3d96, seq=2
+  119  74:4d:28:eb:24:28 172.16.81.254 > ec:75:0c:c2:3c:f2 172.16.81.1    64 ICMP  Redirect (Redirect for host)
+  120  8c:86:dd:84:da:a6 172.16.80.1   > ec:75:0c:c2:3c:f2 172.16.81.1    63 ICMP  Echo (ping) reply id=0x3d96, seq=2
+  121  ec:75:0c:c2:3c:f2 172.16.81.1   > 8c:86:dd:84:da:a6 172.16.80.1    64 ICMP  Echo (ping) request id=0x3d96, seq=3
+  122  8c:86:dd:84:da:a6 172.16.80.1   > ec:75:0c:c2:3c:f2 172.16.81.1    63 ICMP  Echo (ping) reply id=0x3d96, seq=3
+
+## exp4/exp4-passo3-tux83-pings.pcapng
+   43  172.16.80.1     > 172.16.1.10      64 ICMP  Echo (ping) request id=0x0dde, seq=1
+   44  172.16.1.10     > 172.16.80.1      62 ICMP  Echo (ping) reply id=0x0dde, seq=1
+
+## exp4/exp4-passo7-tux83-ping-ftp-sem-nat.pcapng
+   15  172.16.80.1     > 172.16.1.10      64 ICMP  Echo (ping) request id=0x187e, seq=1
+   16  172.16.80.1     > 172.16.1.10      64 ICMP  Echo (ping) request id=0x187e, seq=2
+   18  172.16.80.1     > 172.16.1.10      64 ICMP  Echo (ping) request id=0x187e, seq=3
+   19  172.16.80.1     > 172.16.1.10      64 ICMP  Echo (ping) request id=0x187e, seq=4
+   21  172.16.80.1     > 172.16.1.10      64 ICMP  Echo (ping) request id=0x187e, seq=5
+   22  172.16.80.1     > 172.16.1.10      64 ICMP  Echo (ping) request id=0x187e, seq=6
+

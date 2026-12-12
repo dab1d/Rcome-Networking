@@ -5,53 +5,50 @@
 \renewcommand{\abstractname}{Resumo}\renewcommand{\figurename}{Figura}\renewcommand{\tablename}{Tabela}\renewcommand{\contentsname}{Índice}
 \usepackage[margin=2cm]{geometry}
 \usepackage{lmodern,microtype}
-\usepackage{graphicx,booktabs,tabularx,enumitem,listings,xcolor,tikz,caption}
-\usetikzlibrary{positioning,fit}
+\usepackage{graphicx,booktabs,tabularx,enumitem,listings,xcolor,caption}
 \usepackage[hidelinks]{hyperref}
 
 \setlist{nosep,leftmargin=*}
 \emergencystretch=3em
 \setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
 \captionsetup{font=small,skip=3pt}
-\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,breaklines=true,
+\lstset{basicstyle=\ttfamily\footnotesize,columns=flexible,breaklines=true,
   frame=single,framerule=0.3pt,rulecolor=\color{gray!60},aboveskip=3pt,belowskip=3pt,
-  literate={ç}{{\c{c}}}1 {ã}{{\~a}}1 {á}{{\'a}}1 {é}{{\'e}}1 {ó}{{\'o}}1 {õ}{{\~o}}1 {í}{{\'i}}1 {ú}{{\'u}}1 {â}{{\^a}}1 {ê}{{\^e}}1 {·}{{$\cdot$}}1 {→}{{$\rightarrow$}}1}
+  literate={ç}{{\c{c}}}1 {ã}{{\~a}}1 {á}{{\'a}}1 {é}{{\'e}}1 {ó}{{\'o}}1 {õ}{{\~o}}1 {í}{{\'i}}1 {ú}{{\'u}}1 {â}{{\^a}}1 {ê}{{\^e}}1 {·}{{$\cdot$}}1 {→}{{$\rightarrow$}}1 {à}{{\`a}}1 {è}{{\`e}}1 {ô}{{\^o}}1 {É}{{\'E}}1 {Á}{{\'A}}1 {…}{{...}}3 {º}{{\textsuperscript{o}}}1}
 \newcommand{\capf}[1]{\texttt{\small #1}}   % ficheiro de captura
 \newcommand{\Q}[1]{\par\smallskip\textbf{#1}\ }
 \newcommand{\Hd}[1]{\textit{#1.}\ }          % campos pedidos pelo guia em cada experiência
 
-\title{\vspace{-1.5cm}RCOM --- Lab 2: Configuração e Estudo de uma Rede de Computadores}
-\author{David Ferreira (up202406798) \and Gonçalo Pinto (up202310411)\\[2pt] \small L.EIC --- turma 16 --- FEUP, dezembro de 2026}
-\date{}
+\newcommand{\anx}[2][]{\hyperlink{#2}{Anexo#1~#2}}   % ligação para um anexo
 
 \begin{document}
-\maketitle
-\vspace{-1cm}
-
+\pagenumbering{alph}   % páginas da capa com ids distintos (hyperref)
+\begin{titlepage}\centering
+\vspace*{2.5cm}
+{\LARGE\bfseries Redes de Computadores\par}\vspace{6pt}
+{\Large Lab 2 --- Configuração e Estudo de uma Rede de Computadores\par}
+\vspace{1.8cm}
+{\large David Ferreira (up202406798)\\[3pt] Gonçalo Pinto (up202310411)\par}
+\vspace{1.2cm}
+Licenciatura em Engenharia Informática e Computação (L.EIC), turma 16\\
+Faculdade de Engenharia da Universidade do Porto\\[3pt]
+dezembro de 2026
+\vspace{2cm}
 \begin{abstract}
 \noindent Este relatório apresenta a aplicação \texttt{download}, um cliente FTP (RFC 959) em modo passivo, e o estudo de uma rede montada em seis experiências: dois tuxes Linux como hosts, um terceiro como router, um switch MikroTik dividido em duas bridges e um router comercial MikroTik com NAT. Cada pergunta do guia é respondida a partir das capturas do Wireshark, citadas como \capf{ficheiro\#trama}. Concluímos que cada bridge é um domínio de broadcast próprio, que num salto L3 os IPs se mantêm e os MACs mudam, que sem NAT os endereços privados não têm caminho de volta e que o TCP divide o gargalo entre fluxos concorrentes.
 \end{abstract}
+\end{titlepage}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
 
 \section{Introdução}
-O trabalho tem duas partes~[1, s.~3]: (1) uma aplicação que descarrega um ficheiro por FTP a partir de um URL RFC 1738; (2) seis experiências que montam, passo a passo, a rede da Figura~\ref{fig:topo}, terminando com a aplicação a correr através dela. Por disponibilidade das bancadas, a Exp~1 e o download da Parte~1 foram feitos na bancada~3, as Exp~2--3 na bancada~6 e as Exp~4--6 nas bancadas~7 e~8. Os endereços seguem o esquema do guia, com $Y$ = número da bancada; IPs, MACs e portas de cada máquina estão no Anexo~B1. Nos tuxes as interfaces chamam-se \texttt{if\_e1}/\texttt{if\_e2} (no guia, \texttt{eth1}/\texttt{eth2}). As capturas estão em \texttt{labs/captures/expN/} (lista no Anexo~D).
+O trabalho tem duas partes~[1, s.~3]: (1) uma aplicação que descarrega um ficheiro por FTP a partir de um URL RFC 1738; (2) seis experiências que montam, passo a passo, a rede da Figura~\ref{fig:topo}, terminando com a aplicação a correr através dela. Por disponibilidade das bancadas, a Exp~1 e o download da Parte~1 foram feitos na bancada~3, as Exp~2--3 na bancada~6 e as Exp~4--6 nas bancadas~7 e~8. Os endereços seguem o esquema do guia, com $Y$ = número da bancada; IPs, MACs e portas de cada máquina estão no \anx{B1}. Nos tuxes as interfaces chamam-se \texttt{if\_e1}/\texttt{if\_e2} (no guia, \texttt{eth1}/\texttt{eth2}). As capturas estão em \texttt{labs/captures/expN/} (lista no \anx{D}).
 
-\begin{figure}[h]\centering\small
-\begin{tikzpicture}[node distance=6mm and 9mm,
-  box/.style={draw,rounded corners=2pt,align=center,inner sep=4pt,font=\small},
-  br/.style={draw,rounded corners=2pt,fill=gray!10,align=center,font=\small,minimum width=27mm},
-  lab/.style={draw,dashed,rounded corners=2pt,align=center,font=\small}]
-\node[br] (b0) at (0,0) {\textbf{bridgeY0}\\172.16.Y0.0/24};
-\node[br] (b1) at (0,-1.9) {\textbf{bridgeY1}\\172.16.Y1.0/24};
-\node[box, left=of b0] (t3) {\textbf{tuxY3}\\if\_e1 172.16.Y0.1};
-\node[box, left=of b1] (t2) {\textbf{tuxY2}\\if\_e1 172.16.Y1.1};
-\node[box] (t4) at (4.6,-0.95) {\textbf{tuxY4} (router Linux)\\if\_e1 .Y0.254\\if\_e2 .Y1.253};
-\node[box] (rc) at (4.2,-3.2) {\textbf{RC} (MikroTik, NAT)\\ether2 .Y1.254 \quad ether1 172.16.1.Y1};
-\node[lab, right=14mm of t4, yshift=-8mm] (net) {rede do lab.\\172.16.1.0/24\\[2pt]servidor FTP\\172.16.1.10\\[2pt]router .254};
-\node[draw,dashed,rounded corners=3pt,inner sep=5pt,fit=(b0)(b1),label={[font=\small\itshape]above:switch MikroTik}] {};
-\draw (t3)--(b0); \draw (t2)--(b1); \draw (b0.east)--(t4.west); \draw (b1.east)--(t4.west); \draw (b1.south east)--(rc.west); \draw (rc.east)--(net.south west);
-\node[lab, below=15mm of b1, xshift=28mm] {rede de gestão 10.227.20.0/24 (if\_mng de cada tux): DNS 10.227.20.3, router 10.227.20.254};
-\end{tikzpicture}
-\caption{Topologia final (Exp~4--6)~[1, s.~14]. $Y$ é o número da bancada; as duas bridges são do mesmo switch.}\label{fig:topo}
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\linewidth]{img/topologia-guiao.png}
+\caption{Topologia final (Exp~4--6), retirada do guia~[1, s.~20]. $Y$ é o número da bancada. As redes 172.16.Y0.0/24 e 172.16.Y1.0/24 são as \texttt{bridgeY0} e \texttt{bridgeY1} do mesmo switch MikroTik; o tuxY4 é o router Linux (\texttt{if\_e1} .Y0.254, \texttt{if\_e2} .Y1.253). A cinzento está a rede de gestão (\texttt{if\_mng}), com o DNS 10.227.20.3.}\label{fig:topo}
 \end{figure}
 
 \section{Parte 1 --- Aplicação de download}
@@ -70,7 +67,7 @@ transferência & lê o socket de dados até EOF e grava no CWD; lê a resposta f
 \end{tabularx}\end{center}
 \texttt{read\_reply} trata as respostas multi-linha (\texttt{ddd-}\ldots\ até \texttt{ddd\textvisiblespace})~[3, RFC 959 §4.2]; \texttt{command} esconde a password no ecrã.
 
-\textbf{Download bem-sucedido.} Foi feito no tux33 (bancada~3) a 11/12. Nessa aula o professor trocou o endereço da rede do tuxY3 para 172.16.35.0/24, em vez de 172.16.30.0/24, para verificar que não tínhamos decorado os comandos e que nos sabíamos adaptar, tal como na demonstração~[1, s.~3]. Com essa rede, \path{./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt} gravou \texttt{teste.txt} (6~bytes). A Figura~\ref{fig:ws} mostra as tramas FTP (\capf{exp6-tux33-ftp-teste-txt-basico}; o output da aplicação e o print completo estão no Anexo~B2). O nome resolve-se pela \texttt{if\_mng}, que não estava a ser capturada. Segue-se o handshake da ligação de controlo para a porta 21 (\#21--23), \texttt{220} (\#24), \texttt{USER}/\texttt{331}, \texttt{PASS}/\texttt{230} (a password vai em claro, \#29), \texttt{TYPE I}/\texttt{200} e \texttt{PASV}$\to$\texttt{227 (172,16,1,10,153,73)}, ou seja porta $153\cdot256+73=39241$ (\#34). A ligação de dados abre-se antes do \texttt{RETR} (\#35--37); seguem-se \texttt{RETR} (\#38), os 6~bytes de dados (\#39), o FIN do servidor, que a aplicação lê como EOF (\#40), \texttt{150}, \texttt{226} (\#45) e \texttt{QUIT}/\texttt{221}, com FIN nos dois sentidos (\#47--51). O pedido sai para o MAC do tux34 (\texttt{ec:..:26:49}) e as respostas chegam com TTL~62, ou seja, dois saltos (tux34 e RC). Tudo demora 44~ms. Testámos também os casos de erro: password errada dá \texttt{[login] 530}, ficheiro inexistente dá \texttt{[retr] 550} e host inválido dá \texttt{[dns]}.
+\textbf{Download bem-sucedido.} Foi feito no tux33 (bancada~3) a 11/12. Nessa aula o professor trocou o endereço da rede do tuxY3 para 172.16.35.0/24, em vez de 172.16.30.0/24, para verificar que não tínhamos decorado os comandos e que nos sabíamos adaptar, tal como na demonstração~[1, s.~3]. Com essa rede, \path{./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt} gravou \texttt{teste.txt} (6~bytes). A Figura~\ref{fig:ws} mostra as tramas FTP (\capf{exp6-tux33-ftp-teste-txt-basico}; o output da aplicação e o print completo estão no \anx{B2}). O nome resolve-se pela \texttt{if\_mng}, que não estava a ser capturada. Segue-se o handshake da ligação de controlo para a porta 21 (\#21--23), \texttt{220} (\#24), \texttt{USER}/\texttt{331}, \texttt{PASS}/\texttt{230} (a password vai em claro, \#29), \texttt{TYPE I}/\texttt{200} e \texttt{PASV}$\to$\texttt{227 (172,16,1,10,153,73)}, ou seja porta $153\cdot256+73=39241$ (\#34). A ligação de dados abre-se antes do \texttt{RETR} (\#35--37); seguem-se \texttt{RETR} (\#38), os 6~bytes de dados (\#39), o FIN do servidor, que a aplicação lê como EOF (\#40), \texttt{150}, \texttt{226} (\#45) e \texttt{QUIT}/\texttt{221}, com FIN nos dois sentidos (\#47--51). O pedido sai para o MAC do tux34 (\texttt{ec:..:26:49}) e as respostas chegam com TTL~62, ou seja, dois saltos (tux34 e RC). Tudo demora 44~ms. Testámos também os casos de erro: password errada dá \texttt{[login] 530}, ficheiro inexistente dá \texttt{[retr] 550} e host inválido dá \texttt{[dns]}.
 
 \begin{figure}[h]\centering
 \includegraphics[width=0.9\linewidth]{img/exp6-tux33-wireshark-ftp.png}
@@ -81,8 +78,8 @@ transferência & lê o socket de dados até EOF e grava no CWD; lê a resposta f
 
 \subsection{Exp 1 --- Configurar uma rede IP (bancada 3)}
 \Hd{Objetivo e arquitetura} Ligar dois tuxes na mesma rede IP e observar o ARP e o ICMP~[1, s.~7--8]. tux33 (172.16.30.1, \texttt{8c:..:a6:12}) e tux34 (172.16.30.254, \texttt{ec:..:26:49}) estão na bridge por omissão do switch, na rede 172.16.30.0/24.
-\Hd{Comandos principais} \texttt{ifconfig if\_e1 172.16.30.1/24} (e \texttt{.254} no tux34); no tux33 \texttt{route -n}, \texttt{arp -a}, \texttt{arp -d 172.16.30.254}, \texttt{ping 172.16.30.254} (Anexo~A1).
-\Hd{Logs} \capf{exp1/arp-request-exp1-tux3} (40 tramas no \texttt{if\_e1} do tux33); tabelas \texttt{arp}/\texttt{route} no Anexo~A1.
+\Hd{Comandos principais} \texttt{ifconfig if\_e1 172.16.30.1/24} (e \texttt{.254} no tux34); no tux33 \texttt{route -n}, \texttt{arp -a}, \texttt{arp -d 172.16.30.254}, \texttt{ping 172.16.30.254} (\anx{A1}).
+\Hd{Logs} \capf{exp1/arp-request-exp1-tux3} (40 tramas no \texttt{if\_e1} do tux33); tabelas \texttt{arp}/\texttt{route} no \anx{A1}. Excertos no \anx{E1}.
 
 \Q{ARP: o que é e para que serve?} Traduz o IP de um vizinho da mesma rede no seu MAC~[2, NL s.~41--43]~[3, RFC 826]. Como a cache foi limpa, o tux33 teve de perguntar antes do 1.º ping (\#13) e o tux34 respondeu (\#14).
 \Q{MAC e IP dos pacotes ARP.} O \emph{request} (\#13) vai para \texttt{ff:ff:ff:ff:ff:ff}, porque o tux33 não sabe a quem perguntar; leva \emph{sender} 172.16.30.1/\texttt{..a6:12} e \emph{target} 172.16.30.254/\texttt{00:..:00} (a incógnita). O \emph{reply} (\#14) é unicast, porque o tux34 aprende o MAC do tux33 no próprio request. Os ARP unicast \#31--32 são a verificação periódica da cache do Linux (NUD \emph{probe}) e não descoberta~[3, RFC 1122 §2.3.2.1].
@@ -93,16 +90,16 @@ transferência & lê o socket de dados até EOF e grava no CWD; lê a resposta f
 
 \subsection{Exp 2 --- Duas bridges no switch (bancada 6)}
 \Hd{Objetivo e arquitetura} Dividir o switch em duas bridges e verificar quantos domínios de broadcast passam a existir~[1, s.~9--10]. tux63 (.60.1) e tux64 (.60.254) ficam na \texttt{bridge60}; tux62 (.61.1) na \texttt{bridge61}.
-\Hd{Comandos principais} Na consola série do switch: \texttt{/interface bridge add name=bridge60} (e \texttt{bridge61}); por porta, \texttt{port remove} da bridge por omissão e \texttt{port add bridge=\ldots}; nos tuxes, \texttt{ping} e \texttt{ping -b 172.16.Y.255} (Anexo~A2).
-\Hd{Logs} 9 capturas \capf{exp2-*}, com o broadcast enviado e recebido (ou não) em cada tux.
+\Hd{Comandos principais} Na consola série do switch: \texttt{/interface bridge add name=bridge60} (e \texttt{bridge61}); por porta, \texttt{port remove} da bridge por omissão e \texttt{port add bridge=\ldots}; nos tuxes, \texttt{ping} e \texttt{ping -b 172.16.Y.255} (\anx{A2}).
+\Hd{Logs} 9 capturas \capf{exp2-*}, com o broadcast enviado e recebido (ou não) em cada tux. Excertos no \anx{E2}.
 
 \Q{Como configurar a bridgeY0?} \texttt{/interface bridge add name=bridge60}; para cada porta, \texttt{/interface bridge port remove [find interface=etherN]} (tirá-la da bridge por omissão) e \texttt{port add bridge=bridge60 interface=etherN}; confirma-se com \texttt{port print brief}~[1, s.~9, 50]~[4]. Nos logs, cada bridge corre o seu próprio STP, com \emph{root} diferente: \texttt{..8b:e5} na bridge60 (\capf{ex2\_tux3\#1}) e \texttt{..8b:e4} na bridge61 (\capf{exp2-tux2-enviar-bc\#2}).
 \Q{Quantos domínios de broadcast? Como se conclui dos logs?} \textbf{Dois}, um por bridge: cada bridge é um switch lógico~[2, MAC s.~51]. O \texttt{ping -b 172.16.60.255} do tux63 (\texttt{id=0x15c1}) chega ao tux64 (\capf{exp2-tux4-receber-bc-3}, 136 tramas) e o do tux64 (\texttt{id=0x12e4}) chega ao tux63 (\capf{exp2-tux3-a-receber-bc-4}). O \texttt{ping -b 172.16.61.255} do tux62 (14:49:46--57) não aparece no tux63, que capturou toda essa janela e só vê STP/CDP/LLDP/MNDP (\capf{exp2-tux3-a-n-receber-bc-2}). Nenhum broadcast teve resposta, porque o Linux ignora pings a broadcast por omissão (\texttt{icmp\_echo\_ignore\_broadcasts=1}); a prova é a \emph{receção} do request.
 
 \subsection{Exp 3 --- tuxY4 como router Linux (bancada 6)}
 \Hd{Objetivo e arquitetura} Transformar o tux64 num router entre as duas bridges e seguir um pacote entre redes~[1, s.~11--13]. O tux64 liga-se às duas bridges (\texttt{if\_e1}=.60.254, \texttt{if\_e2}=.61.253).
-\Hd{Comandos principais} No tux64, \texttt{sysctl net.ipv4.ip\_forward=1} e \texttt{icmp\_echo\_ignore\_broadcasts=0}; no tux63, \texttt{route add -net 172.16.61.0/24 gw 172.16.60.254}; no tux62, o simétrico via .61.253 (Anexo~A3).
-\Hd{Logs} \capf{exp3\_tux3\_pings} (tux63) e \capf{exp3-if\_e1\_tux4}/\capf{exp3-if\_e2\_tux4} (as duas interfaces do tux64, no mesmo ping).
+\Hd{Comandos principais} No tux64, \texttt{sysctl net.ipv4.ip\_forward=1} e \texttt{icmp\_echo\_ignore\_broadcasts=0}; no tux63, \texttt{route add -net 172.16.61.0/24 gw 172.16.60.254}; no tux62, o simétrico via .61.253 (\anx{A3}).
+\Hd{Logs} \capf{exp3\_tux3\_pings} (tux63) e \capf{exp3-if\_e1\_tux4}/\capf{exp3-if\_e2\_tux4} (as duas interfaces do tux64, no mesmo ping). Excertos no \anx{E3}.
 
 \Q{Que rotas há e o que significam?} Cada tux tem a rota da sua rede ligada (gateway 0.0.0.0, flag U) e a rota para a outra rede via tux64 (flags UG); o tux64 só tem as duas redes ligadas. Os TTL confirmam-no (\capf{exp3\_tux3\_pings}): o ping a .61.253 volta com TTL 64 (responde o próprio tux64) e o ping a .61.1 volta com TTL 63 (houve um salto).
 \Q{O que tem uma entrada da tabela?} Destino, máscara, gateway (\emph{next hop}), interface, flags (U/G/H) e métrica. A rota escolhe-se por \emph{longest prefix match}~[2, NL s.~12, 32--33]; com gateway, a trama vai para o MAC do gateway, senão vai diretamente para o do destino.
@@ -121,14 +118,14 @@ Os IPs mantêm-se de ponta a ponta (identificam os extremos, L3); os MACs mudam 
 
 \subsection{Exp 4 --- Router comercial, ICMP Redirect e NAT (bancadas 6, 7, 8)}
 \Hd{Objetivo e arquitetura} Ligar a rede ao laboratório através do RC, estudar o ICMP Redirect e o efeito do NAT~[1, s.~14--17]. O RC liga a \texttt{ether2} à bridgeY1 (.Y1.254) e a \texttt{ether1} à rede 172.16.1.0/24 (172.16.1.Y1), onde está o servidor FTP (Figura~\ref{fig:topo}).
-\Hd{Comandos principais} No RC, \texttt{/ip address add} nas duas portas, \texttt{/ip route add dst-address=172.16.Y0.0/24 gateway=172.16.Y1.253} e \texttt{/ip firewall nat disable 0} no passo~6; nos tuxes, rotas para Y0.0, Y1.0 e 1.0 e, no tuxY2, \texttt{sysctl \ldots accept\_redirects=0|1} (Anexo~A3).
-\Hd{Logs} \capf{exp4-passo3-*} (pings do tuxY3), \capf{exp4-passo4-*} (redirects no tuxY2), \capf{exp4-passo7-tux83-ping-ftp-sem-nat}.
+\Hd{Comandos principais} No RC, \texttt{/ip address add} nas duas portas, \texttt{/ip route add dst-address=172.16.Y0.0/24 gateway=172.16.Y1.253} e \texttt{/ip firewall nat disable 0} no passo~6; nos tuxes, rotas para Y0.0, Y1.0 e 1.0 e, no tuxY2, \texttt{sysctl \ldots accept\_redirects=0|1} (\anx{A3}).
+\Hd{Logs} \capf{exp4-passo3-*} (pings do tuxY3), \capf{exp4-passo4-*} (redirects no tuxY2), \capf{exp4-passo7-tux83-ping-ftp-sem-nat}. Excertos no \anx{E4}.
 
 \Q{Como configurar uma rota estática no router comercial?} \path{/ip route add dst-address=172.16.Y0.0/24 gateway=172.16.Y1.253}, verificada com \texttt{/ip route print} (a rota aparece como estática, flag \texttt{S}, ou \texttt{s} no RouterOS~7; as redes ligadas como \texttt{DAC}/\texttt{DAc})~[1, s.~51]~[4]. O gateway tem de estar numa rede ligada ao RC. A prova: o ping do tux63 ao RC volta com TTL 63 e com o MAC de destino do tux64 (\capf{exp4-passo3-pings-good\#45}); a resposta só regressa graças a esta rota.
 \Q{Que caminhos seguem os pacotes, com e sem ICMP Redirect?} O tuxY2 usa o RC como gateway para Y0.0 e faz ping ao tuxY3 (bancada~8, confirmado na~7):
 \begin{itemize}
 \item \textbf{redirects desligados} (\capf{exp4-passo4-tux82-redirects-off}): os pedidos vão \emph{sempre} para o MAC do RC (\texttt{74:4d:..:24:28}), que os reencaminha pela mesma interface para o tux84; as respostas vêm diretamente do tux84 (\#3, TTL 63). O caminho é \textbf{assimétrico}. O RC envia Redirects (\#8, 17, 35), mas o tux82 ignora-os.
-\item \textbf{redirects ligados} (\capf{exp4-passo4-tux82-redirects-on}): o seq 1 vai pelo RC (\#114--115); no \#119 o RC envia \emph{Redirect for host} (tipo 5, código 1) com gateway \textbf{172.16.81.253} (Anexo~B3); a partir do \#121 o tux82 envia diretamente para o tux84 e o RC sai do caminho.
+\item \textbf{redirects ligados} (\capf{exp4-passo4-tux82-redirects-on}): o seq 1 vai pelo RC (\#114--115); no \#119 o RC envia \emph{Redirect for host} (tipo 5, código 1) com gateway \textbf{172.16.81.253} (\anx{B3}); a partir do \#121 o tux82 envia diretamente para o tux84 e o RC sai do caminho.
 \end{itemize}
 O RC gera o Redirect porque o pacote entra e sai pela mesma interface e a origem está na mesma sub-rede que o próximo salto~[2, NL s.~64--66]~[3, RFC 792; RFC 1812 §5.2.7.2]. O \texttt{accept\_redirects} só decide se o \emph{host} o aplica, não se o router o envia.
 \Q{Como configurar o NAT no router comercial?} \texttt{/ip firewall nat add chain=srcnat action=masquerade out-interface=ether1}~[4]. A configuração de fábrica já tem esta regra, que se desliga com \texttt{/ip firewall nat disable 0}.
@@ -138,7 +135,7 @@ O RC gera o Redirect porque o pacote entra e sai pela mesma interface e a origem
 \subsection{Exp 5 --- DNS (bancada 8)}
 \Hd{Objetivo e arquitetura} Configurar o resolvedor nos tuxes e observar uma resolução de nomes~[1, s.~18]. O servidor DNS é \texttt{services.netlab.fe.up.pt} (10.227.20.3), na rede de gestão.
 \Hd{Comandos principais} \texttt{echo "nameserver 10.227.20.3" > /etc/resolv.conf} em cada tux; \texttt{ping nifeup.com}.
-\Hd{Logs} \capf{exp5-tux83-dns-nifeup-google}.
+\Hd{Logs} \capf{exp5-tux83-dns-nifeup-google}. Excertos no \anx{E5}.
 
 \Q{Como configurar o serviço DNS num host?} Basta uma linha em \texttt{/etc/resolv.conf}: \texttt{nameserver 10.227.20.3}~[1, s.~18, 47]. A libc (\texttt{gethostbyname}/\texttt{getaddrinfo}) lê-a em cada pesquisa, por isso o \texttt{ping} e a nossa aplicação passam logo a aceitar nomes.
 \Q{Que pacotes troca o DNS e que informação transportam?} Pares query/resposta UDP na porta 53 com o mesmo \emph{Transaction ID}~[2, AL s.~45--47]~[3, RFC 1035]. Para \texttt{ping nifeup.com}: query A (\#970, ID \texttt{0xcc1f}) e AAAA (\#971) em paralelo; respostas com 2 RR A (188.114.97.5 e 96.5, TTL 26~s, \#972) e 2 RR AAAA (\#973); depois o ping faz a pesquisa inversa PTR, que dá NXDOMAIN com o SOA da Cloudflare (\#976--977). A query leva nome, tipo e classe, com RD=1 (recursão pedida). A resposta repete a pergunta e junta os RR (nome, tipo, classe, TTL, dados), com RA=1 e AA=0: o servidor local não é autoritativo, resolve por nós (consulta recursiva~[2, AL s.~44]) e guarda o resultado em cache.
@@ -146,14 +143,14 @@ O RC gera o Redirect porque o pacote entra e sai pela mesma interface e a origem
 \subsection{Exp 6 --- Ligações TCP (bancada 8)}
 \Hd{Objetivo e arquitetura} Correr a aplicação através da rede completa e estudar as ligações TCP, o ARQ e o controlo de congestionamento~[1, s.~19--21]. O tux83 chega ao servidor por tux84 e RC (TTL 62); o tux82 só pelo RC (TTL 63).
 \Hd{Comandos principais} \texttt{make}; \path{./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/pub/pub/ubuntu-26.04-desktop-amd64.iso} no tux83 e, a meio, no tux82; Wireshark \emph{Statistics}$\to$\emph{I/O Graphs} e \emph{TCP Stream Graphs}.
-\Hd{Logs} \capf{exp6-tux83-ftp-rcom-iso-abortado} (download da ISO no tux83) e recortes do tux82 \capf{exp6-1\ldots4-*}; débito e RTT extraídos com \texttt{scripts/} (Anexo~D).
+\Hd{Logs} \capf{exp6-tux83-ftp-rcom-iso-abortado} (download da ISO no tux83) e recortes do tux82 \capf{exp6-1\ldots4-*}; débito e RTT extraídos com \texttt{scripts/} (\anx{D}). Excertos no \anx{E6}.
 
 \Q{Quantas ligações TCP abre a aplicação? Em qual vai a informação de controlo?} Duas~[1, s.~5, 20]: a de \textbf{controlo} para a porta 21 (\#266) e a de \textbf{dados} para a porta do \texttt{227 (172,16,1,10,177,25)}, $177\cdot256+25=45337$ (\#279--280). A informação de controlo (comandos e códigos ASCII, incluindo a password em claro, \#274) vai na ligação da porta 21; a de dados só leva o ficheiro. O mesmo se vê no tux33 (Figura~\ref{fig:ws}).
 \Q{Quais são as fases de uma ligação TCP?} (1) \emph{Estabelecimento}: SYN, SYN-ACK, ACK (\#280--281), onde se negoceiam MSS=1460, SACK, timestamps e window scale (shift 10 no cliente, 7 no servidor)~[2, TL s.~10, 12, 14, 22]~[3, RFC 7323]. (2) \emph{Transferência}: segmentos com \emph{seq} e \emph{ack} cumulativo. (3) \emph{Terminação}: num download completo o servidor fecha os dados com FIN, seguem-se \texttt{226}, \texttt{QUIT}/\texttt{221} e FIN no controlo (\capf{exp6-tux33-ftp-teste-txt-basico\#40--51}). No download abortado, o cliente fecha com dados por ler, o kernel envia RST (\#84993) e o servidor responde \texttt{426} (\capf{exp6-4-fim-rst-426-fin}).
-\Q{Como funciona o ARQ do TCP? Que campos são relevantes?} Janela deslizante com ACK cumulativo e retransmissão por timeout ou por ACKs duplicados (\emph{fast retransmit})~[2, TL s.~8, 15, 30]. Os campos são o \emph{Sequence Number}, o \emph{Acknowledgment Number}, a \emph{Window} ($\times$ escala) e as opções SACK e timestamps (RTT para o RTO). Em \capf{exp6-3-dupack-fast-retransmit} perde-se um bloco a seguir a 195\,481 (\#14 chega com seq 237\,473); o recetor repete \texttt{ack=195481} em 7 dup ACKs com blocos SACK (\#15--29); no \#32 o servidor retransmite seq 195\,481 e depois só os buracos indicados pelo SACK, e o ACK salta para 580\,649 (\#39). No tux83 houve 36 perdas, 15 fast retransmits e nenhum timeout de RTO em 762~MB (Anexo~B5).
+\Q{Como funciona o ARQ do TCP? Que campos são relevantes?} Janela deslizante com ACK cumulativo e retransmissão por timeout ou por ACKs duplicados (\emph{fast retransmit})~[2, TL s.~8, 15, 30]. Os campos são o \emph{Sequence Number}, o \emph{Acknowledgment Number}, a \emph{Window} ($\times$ escala) e as opções SACK e timestamps (RTT para o RTO). Em \capf{exp6-3-dupack-fast-retransmit} perde-se um bloco a seguir a 195\,481 (\#14 chega com seq 237\,473); o recetor repete \texttt{ack=195481} em 7 dup ACKs com blocos SACK (\#15--29); no \#32 o servidor retransmite seq 195\,481 e depois só os buracos indicados pelo SACK, e o ACK salta para 580\,649 (\#39). No tux83 houve 36 perdas, 15 fast retransmits e nenhum timeout de RTO em 762~MB (\anx{B5}).
 \Q{Como funciona o controlo de congestionamento? Como evoluiu o débito?} O emissor limita os bytes em voo a $\min(cwnd, rwnd)$. A \emph{cwnd} é interna ao emissor e não vai em nenhum campo: cresce em \emph{slow start}, depois em AIMD (+1 MSS por RTT), e é cortada a cada perda~[2, TL s.~24--33]~[3, RFC 5681]. Os campos que a deixam ver são o \emph{Acknowledgment Number} (ACKs novos fazem-na crescer, duplicados assinalam perdas), a \emph{Window} anunciada e os timestamps.
 
-No tux83 o primeiro voo tem 10 MSS (IW10) e o arranque pára 0,12~s por \emph{controlo de fluxo}: a janela anunciada cai para 1--2~kB enquanto a aplicação não lê (Anexo~B6). Depois o débito estabiliza em \textbf{75~MB/s} (Figura~\ref{fig:debito}). Com timestamps, cada segmento leva 1448~B úteis em 1538~B no cabo, pelo que o máximo útil a 1~Gbit/s é $125\times1448/1538 \approx 117{,}7$~MB/s. Ficando abaixo disso, o gargalo é um equipamento no caminho (tux84 ou RC) e não o cabo; e como a janela anunciada ($\approx$8,8~MB) é muito maior do que o que está em voo, o limite é a \emph{cwnd} e não o recetor.
+No tux83 o primeiro voo tem 10 MSS (IW10) e o arranque pára 0,12~s por \emph{controlo de fluxo}: a janela anunciada cai para 1--2~kB enquanto a aplicação não lê (\anx{B6}). Depois o débito estabiliza em \textbf{75~MB/s} (Figura~\ref{fig:debito}). Com timestamps, cada segmento leva 1448~B úteis em 1538~B no cabo, pelo que o máximo útil a 1~Gbit/s é $125\times1448/1538 \approx 117{,}7$~MB/s. Ficando abaixo disso, o gargalo é um equipamento no caminho (tux84 ou RC) e não o cabo; e como a janela anunciada ($\approx$8,8~MB) é muito maior do que o que está em voo, o limite é a \emph{cwnd} e não o recetor.
 
 Como a \emph{cwnd} não se vê, medimos o RTT pelo eco dos timestamps (\texttt{scripts/rtt.py}). Sem fila o RTT é 0,53~ms (handshake); durante a transferência anda entre 3 e 6~ms (Figura~\ref{fig:rtt}), porque a ligação mantém uma fila no gargalo. Entre os 6 e os 10~s vê-se o \textbf{dente de serra} do AIMD: o RTT sobe devagar enquanto a janela cresce e cai a cada perda. Com débito constante, os bytes em voo são proporcionais ao RTT, e nas 7 perdas desse intervalo o RTT desce para \textbf{0,59--0,79} do valor anterior (mediana $\approx$0,67). O corte é para $\approx$70\,\%, e não para metade como no Reno, o que coincide com o $\beta=0{,}7$ do CUBIC, o algoritmo por omissão do Linux~[3, RFC 9438 §4.6]. Sem timeouts, nunca voltou a slow start.
 
@@ -162,7 +159,7 @@ Como a \emph{cwnd} não se vê, medimos o RTT pelo eco dos timestamps (\texttt{s
 \caption{RTT da ligação de dados do tux83 medido pelos timestamps TCP; linhas vermelhas = segmentos perdidos.}\label{fig:rtt}
 \end{figure}
 
-\Q{O débito de uma ligação TCP é perturbado pelo aparecimento de uma 2.ª? Como?} Sim. Aos 10,25~s o débito do tux83 cai, no mesmo quarto de segundo, de 75 para 32--37~MB/s, com uma rajada de perdas e fast retransmits, e estabiliza em 39--52~MB/s até ao fim: cerca de \textbf{metade} do gargalo. Ao mesmo tempo o RTT sobe, sem perdas, de 4,7 para 11,9~ms (medianas; Figura~\ref{fig:rtt}): o outro fluxo enche a mesma fila~[2, TL s.~23, 25]. É a partilha equitativa de dois fluxos AIMD/CUBIC no mesmo gargalo, que reduzem ambos perante as perdas e convergem para a mesma fatia. O download do tux82 que capturámos correu 5,5~min antes (relógios alinhados a 10~ms pelo TSval do servidor, Anexo~B7), por isso o fluxo concorrente não está nas nossas capturas; sozinho, o tux82 fez $\approx$56~MB/s.
+\Q{O débito de uma ligação TCP é perturbado pelo aparecimento de uma 2.ª? Como?} Sim. Aos 10,25~s o débito do tux83 cai, no mesmo quarto de segundo, de 75 para 32--37~MB/s, com uma rajada de perdas e fast retransmits, e estabiliza em 39--52~MB/s até ao fim: cerca de \textbf{metade} do gargalo. Ao mesmo tempo o RTT sobe, sem perdas, de 4,7 para 11,9~ms (medianas; Figura~\ref{fig:rtt}): o outro fluxo enche a mesma fila~[2, TL s.~23, 25]. É a partilha equitativa de dois fluxos AIMD/CUBIC no mesmo gargalo, que reduzem ambos perante as perdas e convergem para a mesma fatia. O download do tux82 que capturámos correu 5,5~min antes (relógios alinhados a 10~ms pelo TSval do servidor, \anx{B7}), por isso o fluxo concorrente não está nas nossas capturas; sozinho, o tux82 fez $\approx$56~MB/s.
 
 \begin{figure}[h]\centering
 \includegraphics[width=0.78\linewidth]{img/exp6-debito.png}
@@ -170,7 +167,7 @@ Como a \emph{cwnd} não se vê, medimos o RTT pelo eco dos timestamps (\texttt{s
 \end{figure}
 
 \section{Conclusões}
-A aplicação \texttt{download} cumpre o caso de uso com duas ligações TCP (controlo e dados) e indica a fase em que falha. Na rede verificámos, a partir dos logs, que o ARP resolve o MAC do próximo salto e não o do destino final; que as bridges do switch são domínios de broadcast separados, que só um router liga; que num salto L3 os IPs se mantêm, os MACs mudam e o TTL desce; que o RC envia ICMP Redirect quando há um caminho melhor na mesma rede, mas é o host que decide se o aplica; e que sem NAT os endereços privados não têm caminho de volta. No TCP observámos o handshake com as opções atuais (SACK, window scale, IW10), a recuperação por SACK e fast retransmit e a divisão do débito entre fluxos concorrentes. Em pormenores do Linux atual divergimos dos slides: CUBIC em vez de Reno, IW10 em vez de 1 MSS e fast retransmit só ao 7.º dup ACK (Anexo~C).
+A aplicação \texttt{download} cumpre o caso de uso com duas ligações TCP (controlo e dados) e indica a fase em que falha. Na rede verificámos, a partir dos logs, que o ARP resolve o MAC do próximo salto e não o do destino final; que as bridges do switch são domínios de broadcast separados, que só um router liga; que num salto L3 os IPs se mantêm, os MACs mudam e o TTL desce; que o RC envia ICMP Redirect quando há um caminho melhor na mesma rede, mas é o host que decide se o aplica; e que sem NAT os endereços privados não têm caminho de volta. No TCP observámos o handshake com as opções atuais (SACK, window scale, IW10), a recuperação por SACK e fast retransmit e a divisão do débito entre fluxos concorrentes. Em pormenores do Linux atual divergimos dos slides: CUBIC em vez de Reno, IW10 em vez de 1 MSS e fast retransmit só ao 7.º dup ACK (\anx{C}).
 
 \section*{Referências}
 \small
@@ -188,14 +185,16 @@ A aplicação \texttt{download} cumpre o caso de uso com duas ligações TCP (co
 \section*{Anexos}
 \addcontentsline{toc}{section}{Anexos}
 
-\subsection*{A. Comandos de configuração}
-\textbf{A1. Exp 1 (bancada 3)}
+\subsection*{A. Comandos de configuração}\hypertarget{A}{}\addcontentsline{toc}{subsection}{A. Comandos de configuração}
+\hypertarget{A1}{}\textbf{A1. Exp 1 (bancada 3)}
 \begin{lstlisting}
 # tux33                              # tux34
 ifconfig if_e1 up                    ifconfig if_e1 up
 ifconfig if_e1 172.16.30.1/24        ifconfig if_e1 172.16.30.254/24
 # tux33
-route -n ; arp -a ; arp -d 172.16.30.254 ; ping 172.16.30.254
+route -n ; arp -a                    # rota ligada 172.16.30.0/24 (U) e entrada do tux34
+arp -d 172.16.30.254
+ping 172.16.30.254                   # ARP request/reply (#13-14) antes do 1.º Echo Request
 \end{lstlisting}
 Tabelas do tux33 (\texttt{labs/img/exp1-tux33-arp-route.png}):
 \begin{lstlisting}
@@ -205,7 +204,7 @@ route -n: 0.0.0.0      10.227.20.254  0.0.0.0        UG  if_mng
           172.16.30.0  0.0.0.0        255.255.255.0  U   if_e1
 \end{lstlisting}
 
-\textbf{A2. Exp 2 (switch MikroTik CRS326, RouterOS 7)}
+\hypertarget{A2}{}\textbf{A2. Exp 2 (switch MikroTik CRS326, RouterOS 7)}
 \begin{lstlisting}
 /system reset-configuration
 /interface bridge add name=bridge60
@@ -217,11 +216,13 @@ route -n: 0.0.0.0      10.227.20.254  0.0.0.0        UG  if_mng
 /interface bridge port remove [find interface=ether2]
 /interface bridge port add bridge=bridge61 interface=ether2   # tux62
 /interface bridge port print brief
-# tux62: ifconfig if_e1 172.16.61.1/24 ; ping -b 172.16.61.255
-# tux63: ping 172.16.60.254 ; ping -b 172.16.60.255
+# tux62: ifconfig if_e1 172.16.61.1/24
+# tux62: ping -b 172.16.61.255   -> não chega ao tux63 nem ao tux64 (outra bridge)
+# tux63: ping 172.16.60.254      -> responde (mesma bridge)
+# tux63: ping -b 172.16.60.255   -> chega ao tux64; nenhum tux responde (ignore_broadcasts=1)
 \end{lstlisting}
 
-\textbf{A3. Exp 3 e 4}
+\hypertarget{A3}{}\textbf{A3. Exp 3 e 4}
 \begin{lstlisting}
 # Exp 3 - tuxY4
 ifconfig if_e2 up ; ifconfig if_e2 172.16.Y1.253/24
@@ -230,18 +231,19 @@ sysctl net.ipv4.icmp_echo_ignore_broadcasts=0
 iptables -P FORWARD ACCEPT ; iptables -F FORWARD
 # tuxY3: route add -net 172.16.Y1.0/24 gw 172.16.Y0.254
 # tuxY2: route add -net 172.16.Y0.0/24 gw 172.16.Y1.253
+# tuxY3: ping 172.16.Y1.253 -> TTL 64 ; ping 172.16.Y1.1 -> TTL 63 (um salto)
 
 # Exp 4 - RC (consola série, 115200)
 /system reset-configuration no-defaults=yes
 /ip address add address=172.16.Y1.254/24 interface=ether2
 /ip address add address=172.16.1.Y1/24  interface=ether1
 /ip route add dst-address=0.0.0.0/0 gateway=172.16.1.254
-/ip route add dst-address=172.16.Y0.0/24 gateway=172.16.Y1.253
+/ip route add dst-address=172.16.Y0.0/24 gateway=172.16.Y1.253   # ping tuxY3->RC: TTL 63
 /ip firewall nat add chain=srcnat action=masquerade out-interface=ether1
-/ip firewall nat disable 0            # passo 6: NAT desligado
+/ip firewall nat disable 0            # passo 6: ping tuxY3->FTP sem resposta (passo 7)
 
 # Exp 4 - tuxes
-# tuxY3: route add -net 172.16.1.0/24 gw 172.16.Y0.254
+# tuxY3: route add -net 172.16.1.0/24 gw 172.16.Y0.254   # com NAT: ping ao FTP com TTL 62
 # tuxY4: route add default gw 172.16.Y1.254
 # tuxY2: route add -net 172.16.1.0/24 gw 172.16.Y1.254
 # tuxY2, passo 4 (redirects):
@@ -249,22 +251,24 @@ sysctl net.ipv4.conf.if_e1.accept_redirects=0
 sysctl net.ipv4.conf.all.accept_redirects=0
 route del -net 172.16.Y0.0/24 gw 172.16.Y1.253
 route add -net 172.16.Y0.0/24 gw 172.16.Y1.254
-ping 172.16.Y0.1 ; traceroute 172.16.Y0.1
-# ... repor via Y1.253, ligar os redirects (=1), apagar a rota e repetir o ping
+ping 172.16.Y0.1        # pedidos para o MAC do RC, respostas do tuxY4; Redirects ignorados
+traceroute 172.16.Y0.1
+# ... repor via Y1.253, ligar os redirects (=1), apagar a rota e repetir o ping:
+#     1.º pedido via RC -> Redirect (gateway .Y1.253) -> restantes direto ao tuxY4
 \end{lstlisting}
 
-\textbf{A4. Exp 5 e 6}
+\hypertarget{A4}{}\textbf{A4. Exp 5 e 6}
 \begin{lstlisting}
 # tuxY3, tuxY4, tuxY2
 echo "nameserver 10.227.20.3" > /etc/resolv.conf     # services.netlab.fe.up.pt
-ping nifeup.com
+ping nifeup.com     # queries A/AAAA a 10.227.20.3, depois PTR (NXDOMAIN)
 # tuxY3 (e tuxY2 a meio do download)
 cd ftp && make
 ./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/pub/pub/ubuntu-26.04-desktop-amd64.iso
 \end{lstlisting}
 
-\subsection*{B. Logs}
-\textbf{B1. Interfaces e MACs por bancada} (todas /24; MACs e portas lidos nas capturas, LLDP/CDP; ``n.r.'' = porta não registada)
+\subsection*{B. Logs}\hypertarget{B}{}\addcontentsline{toc}{subsection}{B. Logs}
+\hypertarget{B1}{}\textbf{B1. Interfaces e MACs por bancada} (todas /24; MACs e portas lidos nas capturas, LLDP/CDP; ``n.r.'' = porta não registada)
 \begin{center}\small
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}llllll@{}}\toprule
 Máquina & Interface & IP & MAC & Porta do switch & Desde\\\midrule
@@ -285,7 +289,7 @@ RC & ether1 & 172.16.1.81 & --- & painel do lab. & Exp~4\\\bottomrule
 \end{tabular}}\end{center}
 Os MACs da bancada~7 começam todos por \texttt{ec:75:0c:c2:}, exceto o do RC.
 
-\textbf{B2. Download bem-sucedido no tux33 (Parte 1)}: output da aplicação (esquerda) e Wireshark (direita), \capf{exp6-tux33-ftp-teste-txt-basico}.
+\hypertarget{B2}{}\textbf{B2. Download bem-sucedido no tux33 (Parte 1)}: output da aplicação (esquerda) e Wireshark (direita), \capf{exp6-tux33-ftp-teste-txt-basico}.
 \begin{center}\includegraphics[width=\linewidth]{img/a1-a2-tux33-download-wireshark.png}\end{center}
 \begin{lstlisting}
 $ ./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt
@@ -303,9 +307,9 @@ ligação de dados: 172.16.1.10:39241
 ok: teste.txt (6 bytes)
 \end{lstlisting}
 
-\textbf{B3. ICMP Redirect} (\capf{exp4-passo4-tux82-redirects-on\#119}): IP 172.16.81.254 $\to$ 172.16.81.1, TTL 64; ICMP tipo 5, código 1 (\emph{Redirect for host}); \emph{Gateway Address} 172.16.81.253; datagrama original embutido: 172.16.81.1 $\to$ 172.16.80.1, Echo Request \texttt{id=0x3d96}, seq 2.
+\hypertarget{B3}{}\textbf{B3. ICMP Redirect} (\capf{exp4-passo4-tux82-redirects-on\#119}): IP 172.16.81.254 $\to$ 172.16.81.1, TTL 64; ICMP tipo 5, código 1 (\emph{Redirect for host}); \emph{Gateway Address} 172.16.81.253; datagrama original embutido: 172.16.81.1 $\to$ 172.16.80.1, Echo Request \texttt{id=0x3d96}, seq 2.
 
-\textbf{B4. Débito por segundo} (MB/s, \texttt{tshark -z io,stat,1})
+\hypertarget{B4}{}\textbf{B4. Débito por segundo} (MB/s, \texttt{tshark -z io,stat,1})
 \begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}l*{15}{r}@{}}\toprule
 t (s, tux83) & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19\\\midrule
@@ -319,7 +323,7 @@ tux82 :39555 & 20,4* & 57,9 & 54,5 & 57,3 & 56,2 & 48,1 & 61,4 & 54,9 & 1,4\dag\
 * arranque com zero window; \dag abortado (RST).
 \end{center}
 
-\textbf{B5. Análise TCP do Wireshark (ligação de dados)}
+\hypertarget{B5}{}\textbf{B5. Análise TCP do Wireshark (ligação de dados)}
 \begin{center}\small
 \begin{tabular}{@{}lll@{}}\toprule
  & tux83 (:45337) & tux82 (:39555)\\\midrule
@@ -332,13 +336,13 @@ TTL dos pacotes do servidor & 62 (RC + tux84) & 63 (só RC)\\\bottomrule
 \end{tabular}\end{center}
 Os segmentos capturados chegam a 62\,264~B apesar de MSS=1460: é o GRO do recetor, que junta segmentos antes do Wireshark. Os 1538~B no cabo por segmento são 8 preâmbulo + 14 Ethernet + 20 IP + 20 TCP + 12 opções + 1448 dados + 4 FCS + 12 intervalo entre tramas.
 
-\textbf{B6. Arranque da ligação de dados}
+\hypertarget{B6}{}\textbf{B6. Arranque da ligação de dados}
 \begin{center}\includegraphics[width=0.7\linewidth]{img/exp6-inicio.png}\end{center}
 Último byte recebido e limite \emph{ack+janela} nos primeiros 0,8~s (escala log): IW10 e paragem a $\approx$100~kB por falta de janela (0,12~s no tux83; 0,65~s no tux82, com ZeroWindow em \capf{exp6-2-inicio-handshakes-zerowindow\#45--48}).
 
-\textbf{B7. Verificação do relógio entre capturas.} Os dois tuxes saem pelo NAT do RC com o mesmo IP, por isso o servidor usa o mesmo \emph{offset} de TSval (1~kHz) para ambos. $\Delta$captura (tux83 $-$ tux82) = 332,258~s; $\Delta$TSval = 332,264~s: os relógios diferem $\approx$6~ms. O download capturado no tux82 terminou $\approx$329~s antes da queda de débito do tux83.
+\hypertarget{B7}{}\textbf{B7. Verificação do relógio entre capturas.} Os dois tuxes saem pelo NAT do RC com o mesmo IP, por isso o servidor usa o mesmo \emph{offset} de TSval (1~kHz) para ambos. $\Delta$captura (tux83 $-$ tux82) = 332,258~s; $\Delta$TSval = 332,264~s: os relógios diferem $\approx$6~ms. O download capturado no tux82 terminou $\approx$329~s antes da queda de débito do tux83.
 
-\subsection*{C. Divergências entre fontes}
+\subsection*{C. Divergências entre fontes}\hypertarget{C}{}\addcontentsline{toc}{subsection}{C. Divergências entre fontes}
 \small
 \begin{itemize}
 \item RARP: o guia indica \texttt{0x8053}; os slides e o RFC 903 \texttt{0x8035} (correto).
@@ -350,21 +354,43 @@ Os segmentos capturados chegam a 62\,264~B apesar de MSS=1460: é o GRO do recet
 \end{itemize}
 \normalsize
 
-\subsection*{D. Ficheiros usados}
+\subsection*{D. Ficheiros usados}\hypertarget{D}{}\addcontentsline{toc}{subsection}{D. Ficheiros usados}
 \small
-\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.2cm}@{}}\toprule
 Ficheiro (\texttt{labs/}) & Usado em\\\midrule
 \texttt{captures/exp1/arp-request-exp1-tux3.pcapng} & Exp~1\\
 \texttt{captures/exp2/*.pcapng} (9) & Exp~2\\
 \texttt{captures/exp3/exp3\_tux3\_pings}, \texttt{exp3-if\_e1\_tux4}, \texttt{exp3-if\_e2\_tux4} & Exp~3\\
-\texttt{captures/exp4/exp4-passo3-*}, \texttt{exp4-passo4-*}, \texttt{exp4-passo7-tux83-ping-ftp-sem-nat} & Exp~4, Anexo~B3\\
+\texttt{captures/exp4/exp4-passo3-*}, \texttt{exp4-passo4-*}, \texttt{exp4-passo7-tux83-ping-ftp-sem-nat} & Exp~4, \anx{B3}\\
 \texttt{captures/exp5/exp5-tux83-dns-nifeup-google} & Exp~5\\
-\texttt{captures/exp6/exp6-tux33-ftp-teste-txt-basico} & Parte~1, Exp~6 (terminação), Figura~\ref{fig:ws}, Anexo~B2\\
+\texttt{captures/exp6/exp6-tux33-ftp-teste-txt-basico} & Parte~1, Exp~6 (terminação), Figura~\ref{fig:ws}, \anx{B2}\\
 \texttt{captures/exp6/exp6-tux83-ftp-rcom-iso-abortado} ($>$100~MB, fora do git) & Exp~6\\
-\texttt{captures/exp6/exp6-1\ldots4-*}, \texttt{exp6-5-debito-por-100ms.csv} & Exp~6, Anexos~B4--B6\\
-\texttt{report/img/a1-a2-tux33-download-wireshark.png}, \texttt{exp6-tux33-wireshark-ftp.png} & Figura~\ref{fig:ws}, Anexo~B2\\
-\texttt{report/img/exp6-rtt.png}, \texttt{exp6-debito.png}, \texttt{exp6-inicio.png} & Figuras~\ref{fig:rtt}--\ref{fig:debito}, Anexo~B6\\
-\texttt{report/scripts/rtt.py}, \texttt{graficos.py}, \texttt{extrai.sh} & RTT, gráficos, Anexo~B7\\
-\texttt{img/exp1-tux33-arp-route.png} & Anexo~A1\\\bottomrule
+\texttt{captures/exp6/exp6-1\ldots4-*}, \texttt{exp6-5-debito-por-100ms.csv} & Exp~6, \anx[s]{B4}--B6\\
+\texttt{report/img/a1-a2-tux33-download-wireshark.png}, \texttt{exp6-tux33-wireshark-ftp.png} & Figura~\ref{fig:ws}, \anx{B2}\\
+\texttt{report/img/exp6-rtt.png}, \texttt{exp6-debito.png}, \texttt{exp6-inicio.png} & Figuras~\ref{fig:rtt}--\ref{fig:debito}, \anx{B6}\\
+\texttt{report/scripts/rtt.py}, \texttt{graficos.py}, \texttt{extrai.sh} & RTT, gráficos, \anx{B7}\\
+\texttt{report/scripts/logs.sh} $\to$ \texttt{report/logs/exp1..6.txt} & \anx{E}\\
+\texttt{ftp/main.c} & Parte~1, \anx{F}\\
+\texttt{img/exp1-tux33-arp-route.png} & \anx{A1}\\\bottomrule
 \end{tabularx}
+\normalsize
+
+\subsection*{E. Excertos das capturas}\hypertarget{E}{}\addcontentsline{toc}{subsection}{E. Excertos das capturas}
+Tramas citadas no texto, extraídas com \texttt{report/scripts/logs.sh} (\texttt{tshark}). Colunas: n.º da trama, origem $>$ destino (MAC e/ou IP), TTL, protocolo e resumo do Wireshark.
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fixed,basewidth=3.6pt,breaklines=false}
+\par\smallskip\hypertarget{E1}{}\textbf{E1. Exp 1}
+\lstinputlisting{logs/exp1.txt}
+\par\smallskip\hypertarget{E2}{}\textbf{E2. Exp 2}
+\lstinputlisting{logs/exp2.txt}
+\par\smallskip\hypertarget{E3}{}\textbf{E3. Exp 3}
+\lstinputlisting{logs/exp3.txt}
+\par\smallskip\hypertarget{E4}{}\textbf{E4. Exp 4}
+\lstinputlisting{logs/exp4.txt}
+\par\smallskip\hypertarget{E5}{}\textbf{E5. Exp 5}
+\lstinputlisting{logs/exp5.txt}
+\par\smallskip\hypertarget{E6}{}\textbf{E6. Exp 6}
+\lstinputlisting{logs/exp6.txt}
+
+\subsection*{F. Código-fonte da aplicação (\texttt{ftp/main.c})}\hypertarget{F}{}\addcontentsline{toc}{subsection}{F. Código-fonte da aplicação}
+\lstinputlisting[language=C,showstringspaces=false,columns=fullflexible,basicstyle=\ttfamily\footnotesize,numbers=left,numberstyle=\tiny\color{gray},keywordstyle=\bfseries,commentstyle=\itshape\color{gray}]{../../ftp/main.c}
 \end{document}

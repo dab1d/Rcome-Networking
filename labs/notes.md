@@ -51,6 +51,8 @@ Ficheiros em `captures/expN/`. Exp 1 é da bancada 3 (`172.16.30.0/24`). Exp 2�
 | [report/drafts/exp5-6.md](report/drafts/exp5-6.md) | rascunho: Exp 5–6, débito, TSval, divergências (Anexos C) |
 | [report/scripts/extrai.sh](report/scripts/extrai.sh) | `tshark` das capturas grandes da Exp 6 → TSV em `/tmp/rcom-exp6` + desvio de relógio tux82/tux83 |
 | [report/scripts/graficos.py](report/scripts/graficos.py) | lê os TSV e gera `report/img/exp6-debito.png` e `exp6-inicio.png` |
+| [report/scripts/logs.sh](report/scripts/logs.sh) | `tshark` das tramas citadas → `report/logs/exp1..6.txt` (Anexo E do relatório) |
+| [report/img/topologia-guiao.png](report/img/topologia-guiao.png) | topologia recortada do guião (s. 20), Figura 1 |
 | [report/scripts/rtt.py](report/scripts/rtt.py) | RTT da ligação de dados pelos timestamps TCP → `report/img/exp6-rtt.png` |
 | [report/img/](report/img/) | `exp6-rtt.png` (Fig. 3), `exp6-debito.png` (Fig. 4), `exp6-inicio.png` (Anexo B6) |
 | [report/img/a1-a2-tux33-download-wireshark.png](report/img/a1-a2-tux33-download-wireshark.png) | print do tux33 (11/12): terminal do `./download` + Wireshark com as tramas FTP (Anexo B2) |

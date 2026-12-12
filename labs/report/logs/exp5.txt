@@ -1,0 +1,10 @@
+## exp5/exp5-tux83-dns-nifeup-google.pcapng
+  970  10.227.20.83    > 10.227.20.3      64 DNS   Standard query 0xcc1f A nifeup.com
+  971  10.227.20.83    > 10.227.20.3      64 DNS   Standard query 0x7813 AAAA nifeup.com
+  972  10.227.20.3     > 10.227.20.83     64 DNS   Standard query response 0xcc1f A nifeup.com A 188.114.97.5 A 188.114.9...
+  973  10.227.20.3     > 10.227.20.83     64 DNS   Standard query response 0x7813 AAAA nifeup.com AAAA 2a06:98c1:3120::5 ...
+  974  10.227.20.83    > 188.114.97.5     64 ICMP  Echo (ping) request id=0x2296, seq=1
+  975  188.114.97.5    > 10.227.20.83     54 ICMP  Echo (ping) reply id=0x2296, seq=1
+  976  10.227.20.83    > 10.227.20.3      64 DNS   Standard query 0x7234 PTR 5.97.114.188.in-addr.arpa
+  977  10.227.20.3     > 10.227.20.83     64 DNS   Standard query response 0x7234 No such name PTR 5.97.114.188.in-addr.a...
+
