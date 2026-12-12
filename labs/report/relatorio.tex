@@ -21,8 +21,7 @@
 \newcommand{\Hd}[1]{\textit{#1.}\ }          % campos pedidos pelo guia em cada experiência
 
 \title{\vspace{-1.5cm}RCOM --- Lab 2: Configuração e Estudo de uma Rede de Computadores}
-% TODO: nomes completos e números
-\author{David \ldots\ (up\ldots) \and Gonçalo \ldots\ (up\ldots)\\[2pt] \small L.EIC025 --- turma 16 --- FEUP, dezembro de 2026}
+\author{David Ferreira (up202406798) \and Gonçalo Pinto (up202310411)\\[2pt] \small L.EIC --- turma 16 --- FEUP, dezembro de 2026}
 \date{}
 
 \begin{document}
@@ -71,7 +70,7 @@ transferência & lê o socket de dados até EOF e grava no CWD; lê a resposta f
 \end{tabularx}\end{center}
 \texttt{read\_reply} trata as respostas multi-linha (\texttt{ddd-}\ldots\ até \texttt{ddd\textvisiblespace})~[3, RFC 959 §4.2]; \texttt{command} esconde a password no ecrã.
 
-\textbf{Download bem-sucedido.} No tux33 (bancada~3, rede 172.16.35.0/24, 11/12), \path{./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt} gravou \texttt{teste.txt} (6~bytes). A Figura~\ref{fig:ws} mostra as tramas FTP (\capf{exp6-tux33-ftp-teste-txt-basico}; o output da aplicação e o print completo estão no Anexo~B2). O nome resolve-se pela \texttt{if\_mng}, que não estava a ser capturada. Segue-se o handshake da ligação de controlo para a porta 21 (\#21--23), \texttt{220} (\#24), \texttt{USER}/\texttt{331}, \texttt{PASS}/\texttt{230} (a password vai em claro, \#29), \texttt{TYPE I}/\texttt{200} e \texttt{PASV}$\to$\texttt{227 (172,16,1,10,153,73)}, ou seja porta $153\cdot256+73=39241$ (\#34). A ligação de dados abre-se antes do \texttt{RETR} (\#35--37); seguem-se \texttt{RETR} (\#38), os 6~bytes de dados (\#39), o FIN do servidor, que a aplicação lê como EOF (\#40), \texttt{150}, \texttt{226} (\#45) e \texttt{QUIT}/\texttt{221}, com FIN nos dois sentidos (\#47--51). O pedido sai para o MAC do tux34 (\texttt{ec:..:26:49}) e as respostas chegam com TTL~62, ou seja, dois saltos (tux34 e RC). Tudo demora 44~ms. Testámos também os casos de erro: password errada dá \texttt{[login] 530}, ficheiro inexistente dá \texttt{[retr] 550} e host inválido dá \texttt{[dns]}.
+\textbf{Download bem-sucedido.} Foi feito no tux33 (bancada~3) a 11/12. Nessa aula o professor trocou o endereço da rede do tuxY3 para 172.16.35.0/24, em vez de 172.16.30.0/24, para verificar que não tínhamos decorado os comandos e que nos sabíamos adaptar, tal como na demonstração~[1, s.~3]. Com essa rede, \path{./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt} gravou \texttt{teste.txt} (6~bytes). A Figura~\ref{fig:ws} mostra as tramas FTP (\capf{exp6-tux33-ftp-teste-txt-basico}; o output da aplicação e o print completo estão no Anexo~B2). O nome resolve-se pela \texttt{if\_mng}, que não estava a ser capturada. Segue-se o handshake da ligação de controlo para a porta 21 (\#21--23), \texttt{220} (\#24), \texttt{USER}/\texttt{331}, \texttt{PASS}/\texttt{230} (a password vai em claro, \#29), \texttt{TYPE I}/\texttt{200} e \texttt{PASV}$\to$\texttt{227 (172,16,1,10,153,73)}, ou seja porta $153\cdot256+73=39241$ (\#34). A ligação de dados abre-se antes do \texttt{RETR} (\#35--37); seguem-se \texttt{RETR} (\#38), os 6~bytes de dados (\#39), o FIN do servidor, que a aplicação lê como EOF (\#40), \texttt{150}, \texttt{226} (\#45) e \texttt{QUIT}/\texttt{221}, com FIN nos dois sentidos (\#47--51). O pedido sai para o MAC do tux34 (\texttt{ec:..:26:49}) e as respostas chegam com TTL~62, ou seja, dois saltos (tux34 e RC). Tudo demora 44~ms. Testámos também os casos de erro: password errada dá \texttt{[login] 530}, ficheiro inexistente dá \texttt{[retr] 550} e host inválido dá \texttt{[dns]}.
 
 \begin{figure}[h]\centering
 \includegraphics[width=0.9\linewidth]{img/exp6-tux33-wireshark-ftp.png}
