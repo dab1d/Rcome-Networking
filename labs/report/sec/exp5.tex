@@ -1,0 +1,17 @@
+% !TEX root = ../relatorio.tex
+\subsection{Exp 5 --- DNS (bancada 8)}
+\Hd{Objetivo} Configurar o DNS nos tuxes e observar a resolução de um nome.
+\Hd{Arquitetura} A mesma da Exp~4. O servidor DNS (10.227.20.3) está na rede de gestão, onde o tux83 é 10.227.20.83.
+\Hd{Comandos principais} O da primeira resposta e \texttt{ping nifeup.com}.
+\Hd{Log} \capf{exp5-tux83-dns-nifeup-google}.
+
+\Q{Como se configura o serviço DNS num host?}
+Escreve-se o endereço do servidor em \texttt{/etc/resolv.conf}. O ping e a nossa aplicação passam logo a aceitar nomes.
+\begin{lstlisting}[style=prova]
+tux83$ echo "nameserver 10.227.20.3" > /etc/resolv.conf
+\end{lstlisting}
+
+\Q{Que pacotes troca o DNS e que informação transportam?}
+Um pedido e uma resposta, em UDP para a porta 53, com o mesmo identificador. O pedido leva o nome e o tipo de registo: A para IPv4, AAAA para IPv6. A resposta traz os endereços e o tempo que podem ficar em cache (TTL).
+\print{exp5-dns}{1}{Resolução de \texttt{nifeup.com} e primeiro ping (\capf{exp5-tux83-dns-nifeup-google}).}{dns}
+O registo A traz dois endereços, com TTL de 26~s (\#972). O ping usou o primeiro (\#974) e depois perguntou que nome lhe corresponde (PTR, \#976), que não existe.

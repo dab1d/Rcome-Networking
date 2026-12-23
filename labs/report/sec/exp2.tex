@@ -1,0 +1,29 @@
+% !TEX root = ../relatorio.tex
+\subsection{Exp 2 --- Duas bridges no switch (bancada 6)}
+\Hd{Objetivo} Dividir o switch em duas bridges e ver até onde chega um broadcast em cada uma.
+\Hd{Arquitetura} O tux63 (172.16.60.1) e o tux64 (172.16.60.254) ficam na \texttt{bridge60}; o tux62 (172.16.61.1) fica na \texttt{bridge61}. Os MACs e as portas estão no \anx{B1}.
+\Hd{Comandos principais} A configuração do switch está na primeira resposta. Nos tuxes usámos ping para o endereço de broadcast (completos no \anx{A2}):
+\begin{lstlisting}[style=prova]
+tux63$ ping -b 172.16.60.255                tux62$ ping -b 172.16.61.255
+\end{lstlisting}
+\Hd{Logs} \capf{exp2-tux3-a-enviar-bc} e \capf{exp2-tux4-receber-bc-3} (broadcast do tux63); \capf{exp2-tux2-enviar-bc} e \capf{exp2-tux3-a-n-receber-bc-2} (broadcast do tux62).
+
+\Q{Como se configura a bridgeY0?}
+Na consola do switch, cria-se a bridge e, para cada porta, tira-se a porta da bridge por omissão e junta-se à nova. Para o tux63, ligado à \texttt{ether3}:
+\begin{lstlisting}[style=prova]
+/interface bridge add name=bridge60
+/interface bridge port remove [find interface=ether3]
+/interface bridge port add bridge=bridge60 interface=ether3
+\end{lstlisting}
+Repete-se para a porta do tux64 (\texttt{ether4}). O próprio switch confirma o resultado nos anúncios CDP, que indicam a bridge e a porta (no switch, a bridge ficou com o nome \texttt{60}):
+\begin{lstlisting}[style=prova]
+ex2_tux3   #6   CDP  Port ID: 60/ether3
+exp2_tux4  #24  CDP  Port ID: 60/ether4
+\end{lstlisting}
+
+\Q{Quantos domínios de broadcast existem? Como se conclui isso dos logs?}
+Existem \textbf{dois}, um por bridge. Dentro da mesma bridge o broadcast chega: o pedido que o tux63 envia às 14:36:52 (\capf{exp2-tux3-a-enviar-bc\#157}, id 0x15c1, seq 246) é a trama \#1 do tux64.
+\print{exp2-broadcast}{0.85}{O tux64 recebe os broadcasts do tux63 (\capf{exp2-tux4-receber-bc-3}).}{bc}
+Entre bridges não chega: o tux62 enviou 10 pedidos entre as 14:49:46 e as 14:49:56, e o tux63, a capturar das 14:49:21 às 14:50:03, não recebeu nenhum. A Figura~\ref{fig:sembc} vai até às 14:49:57 (\#22); as três tramas seguintes são também STP.
+\print{exp2-so-switch}{0.72}{Captura do tux63 enquanto o tux62 enviava broadcasts (\capf{exp2-tux3-a-n-receber-bc-2}).}{sembc}
+O tux63 só viu tráfego do próprio switch, por isso o broadcast do tux62 ficou na \texttt{bridge61}. Nenhum ping a broadcast teve resposta, porque o Linux os ignora por omissão; o que prova que o broadcast chegou é o pedido aparecer na captura de quem o recebe.

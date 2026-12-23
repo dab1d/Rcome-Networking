@@ -1,0 +1,51 @@
+% !TEX root = ../relatorio.tex
+\subsection{Exp 1 --- Configurar uma rede IP (bancada 3)}
+\Hd{Objetivo} Ligar dois computadores na mesma rede IP e observar o ARP e o ICMP.
+\Hd{Arquitetura} O tux33 (172.16.30.1, MAC \texttt{8c:90:2d:fd:a6:12}) e o tux34 (172.16.30.254, MAC \texttt{ec:75:0c:c2:26:49}) estão ligados ao switch, na rede 172.16.30.0/24.
+\Hd{Comandos principais} Configurar os IPs, limpar a entrada ARP e fazer ping (completos no \anx{A1}):
+\begin{lstlisting}[style=prova]
+tux33$ ifconfig if_e1 172.16.30.1/24        tux34$ ifconfig if_e1 172.16.30.254/24
+tux33$ arp -d 172.16.30.254                 tux33$ ping 172.16.30.254
+\end{lstlisting}
+\Hd{Log} \capf{exp1/arp-request-exp1-tux3}, captura no \texttt{if\_e1} do tux33. O número no início de cada linha é o da trama.
+
+\Q{O que são os pacotes ARP e para que servem?}
+O ARP descobre o MAC de um vizinho a partir do seu IP. É preciso porque o ping indica um IP, mas a trama Ethernet precisa de um MAC de destino.
+\print{exp1-arp}{1}{ARP e primeiro ping no tux33 (\capf{arp-request-exp1-tux3}). O segundo par \emph{Source}/\emph{Destination} são sempre os MACs.}{arp}
+Na Figura~\ref{fig:arp}, o tux33 pergunta o MAC (\#13), o tux34 responde (\#14) e só depois sai o primeiro ping (\#15), porque tínhamos apagado a entrada do tux34.
+
+\Q{Quais são os endereços MAC e IP dos pacotes ARP e porquê?}
+O pedido vai para todos (broadcast), porque o tux33 ainda não sabe o MAC do tux34. A resposta vai só para o tux33, cujo MAC vinha no pedido.
+\begin{lstlisting}[style=prova]
+    MAC origem        -> MAC destino         sender IP      target IP      target MAC
+13  8c:90:2d:fd:a6:12 -> ff:ff:ff:ff:ff:ff   172.16.30.1    172.16.30.254  00:00:00:00:00:00
+14  ec:75:0c:c2:26:49 -> 8c:90:2d:fd:a6:12   172.16.30.254  172.16.30.1    8c:90:2d:fd:a6:12
+\end{lstlisting}
+No pedido (13), o \emph{target MAC} vai a zeros: é o valor que se quer descobrir.
+
+\Q{Que pacotes gera o comando ping? Quais são os seus endereços MAC e IP?}
+Gera pares ICMP \emph{Echo Request} (tipo 8) e \emph{Echo Reply} (tipo 0). Os endereços são os dos dois tuxes, trocados na resposta.
+\begin{lstlisting}[style=prova]
+15  tipo 8  172.16.30.1   (8c:90:2d:fd:a6:12) -> 172.16.30.254 (ec:75:0c:c2:26:49)  TTL 64
+16  tipo 0  172.16.30.254 (ec:75:0c:c2:26:49) -> 172.16.30.1   (8c:90:2d:fd:a6:12)  TTL 64
+\end{lstlisting}
+O MAC de destino é o do próprio tux34 porque os dois estão na mesma rede e não há nenhum router pelo meio.
+
+\Q{Como se distingue se uma trama Ethernet recebida é ARP, IP ou ICMP?}
+Pelo campo \emph{EtherType} do cabeçalho Ethernet: \texttt{0x0806} é ARP e \texttt{0x0800} é IPv4. Se for IPv4, o campo \emph{Protocol} do cabeçalho IP diz o que vai lá dentro: 1 é ICMP.
+\begin{lstlisting}[style=prova]
+13  EtherType 0x0806                   -> ARP
+15  EtherType 0x0800, IP Protocol 1    -> ICMP
+\end{lstlisting}
+
+\Q{Como se determina o comprimento de uma trama recebida?}
+O cabeçalho Ethernet II não tem campo de comprimento: quem o sabe é a placa de rede, que conta os bytes recebidos, e o Wireshark mostra-o em \emph{Frame Length}. Num pacote IP, o campo \emph{Total Length} dá o tamanho do pacote sem o cabeçalho Ethernet.
+\begin{lstlisting}[style=prova]
+15  ICMP  Frame Length 98 = 14 (Ethernet) + 84 (IP Total Length)
+13  ARP   Frame Length 42   (enviada)
+14  ARP   Frame Length 60   (recebida)
+\end{lstlisting}
+As duas tramas ARP levam a mesma quantidade de dados. A recebida tem 60 bytes porque foi preenchida até ao mínimo do Ethernet; a enviada é capturada antes desse preenchimento.
+
+\Q{O que é a interface de loopback e porque é importante?}
+É uma interface virtual (\texttt{lo}, 127.0.0.1) que devolve à própria máquina tudo o que se envia para ela. Serve para testar a pilha TCP/IP e para programas da mesma máquina comunicarem, mesmo sem rede. Como esse tráfego não passa pela placa, não aparece nesta captura do \texttt{if\_e1}.

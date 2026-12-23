@@ -1,0 +1,44 @@
+% !TEX root = ../relatorio.tex
+\subsection{Exp 6 --- Ligações TCP (bancadas 3 e 8)}
+\Hd{Objetivo} Usar a nossa aplicação na rede completa e estudar as ligações TCP que ela abre.
+\Hd{Arquitetura} A da Figura~\ref{fig:topo}. O tuxY3 chega ao servidor pelo tuxY4 e pelo RC; o tuxY2, só pelo RC. Os downloads simultâneos são da bancada~3, com o tux33 (172.16.35.1) e o tux32 (172.16.36.1).
+\Hd{Comandos principais} Download de uma ISO grande, interrompido ao fim de alguns segundos; na bancada~3, o tux32 começou 11~s depois do tux33:
+\begin{lstlisting}[style=prova]
+tuxY3$ ./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/pub/pub/ubuntu-26.04-desktop-amd64.iso
+\end{lstlisting}
+\par{\raggedright \Hd{Logs} \capf{exp6-2-inicio-handshakes-zerowindow} e \capf{exp6-3-dupack-fast-retransmit} (tux82), \capf{exp6-tux33-ftp-teste-txt-basico} (download completo da Parte~1); \capf{exp6-grande3} (tux33) e \capf{david123} (tux32), em simultâneo.\par}
+
+\Q{Quantas ligações TCP abre a aplicação? Em qual vai a informação de controlo?}
+Duas: a de \textbf{controlo}, para a porta 21, e a de \textbf{dados}, para a porta que o servidor indica na resposta ao \texttt{PASV}. Os comandos e as respostas vão na de controlo; a de dados só leva o ficheiro.
+\begin{lstlisting}[style=prova]
+exp6-2 #1   172.16.81.1:38162 -> 172.16.1.10:21      SYN                        (controlo)
+exp6-2 #14  172.16.1.10:21 -> 172.16.81.1:38162      227 (172,16,1,10,154,131)
+exp6-2 #15  172.16.81.1:56224 -> 172.16.1.10:39555   SYN                        (dados)
+\end{lstlisting}
+Os dois últimos números do \texttt{227} dão a porta de dados: $154\cdot256+131=39555$.
+
+
+\Q{Quais são as fases de uma ligação TCP?}
+Estabelecimento (SYN, SYN-ACK, ACK), transferência de dados e terminação (FIN nos dois sentidos). A ligação de dados do download de \texttt{teste.txt} mostra-as todas (print no \anx{E6}):
+\begin{lstlisting}[style=prova]
+#35-37  estabelecimento   SYN ; SYN, ACK ; ACK
+#39,42  dados             servidor envia 6 bytes ; tux33 responde Ack=7
+#40-44  terminação        FIN do servidor (#40) ; FIN do tux33 (#43) ; ACK (#44)
+\end{lstlisting}
+
+\Q{Como funciona o ARQ do TCP? Que campos são relevantes e o que se vê nos logs?}
+O emissor numera os bytes (\emph{Sequence Number}) e o recetor diz qual é o próximo que espera (\emph{Acknowledgment Number}). Se faltar um bloco, o recetor repete o mesmo ACK e indica na opção SACK o que já recebeu; o emissor reenvia o que falta. Se não chegar nenhum ACK, reenvia ao fim de um tempo limite. O campo \emph{Window} diz quanto o recetor ainda pode receber.
+\print{exp6-dupack}{0.9}{ACKs duplicados e retransmissão no tux82 (\capf{exp6-3-dupack-fast-retransmit}).}{dupack}
+O segmento \#14 começa em 237473, mas faltam os bytes a partir de 195481. O tux82 repete \texttt{Ack=195481} sete vezes (\#15--29), o servidor reenvia esse bloco (\#32) e o \texttt{Ack=580649} (\#39, \anx{E6}) confirma que já chegou tudo.
+
+\Q{Como funciona o controlo de congestionamento? Que campos são relevantes? Como evoluiu o débito, e está de acordo com o mecanismo?}
+O emissor limita os bytes por confirmar com a janela de congestionamento (\emph{cwnd}). Começa pequena e cresce depressa (\emph{slow start}), depois cresce devagar, e é cortada quando há perdas. A \emph{cwnd} não vai em nenhum campo; o que se vê são os ACKs, que a fazem crescer, e os ACKs duplicados, que indicam perdas.
+
+No tux33 sozinho (Figura~\ref{fig:debito}, até aos 11~s), o débito chega ao máximo em décimas de segundo e fica em 74~MB/s. Está de acordo com o mecanismo: há perdas (cerca de 9 por segundo), recuperadas sem voltar ao início. O \emph{slow start} é rápido demais para se ver no gráfico, mas o RTT mostra os ciclos: sobe enquanto a janela cresce e desce a seguir às perdas (\anx{B6}).
+
+\print{exp6-debito-simultaneo}{0.82}{Débito dos dois downloads no mesmo eixo de tempo, em janelas de 100~ms (\capf{exp6-grande3} e \capf{david123}).}{debito}
+
+\Q{O débito de uma ligação TCP é perturbado pelo aparecimento de uma segunda? Como?}
+Sim. Quando o tux32 começa a receber, aos 11,4~s, o tux33 cai em décimas de segundo de 74 para cerca de 38~MB/s, e o tux32 sobe para cerca de 74~MB/s. As duas linhas são quase simétricas: quando uma sobe, a outra desce. Juntas somam 111~MB/s, perto do máximo de uma ligação de 1~Gbit/s ($\approx$118~MB/s de dados), por isso competem pelo mesmo gargalo. Quando o tux33 para, aos 23~s, o tux32 fica com tudo e sobe para 116~MB/s.
+
+O mecanismo é o do controlo de congestionamento: com mais tráfego a fila enche, o RTT do tux33 aumenta (\anx{B6}), há perdas e o servidor reduz a janela de cada ligação. A divisão não foi a meias (cerca de 1/3 e 2/3). O tux33, que passa também pelo tux34, já não ultrapassava os 74~MB/s sozinho.
