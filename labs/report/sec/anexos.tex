@@ -42,9 +42,9 @@ route -n: 0.0.0.0      10.227.20.254  0.0.0.0        UG  if_mng
 
 \hypertarget{A3}{}\textbf{A3. Exp 3 e 4}
 \begin{lstlisting}
-# Exp 3 - switch (etherN: porta da if_e2 do tuxY4) e tuxY4
-/interface bridge port remove [find interface=etherN]
-/interface bridge port add bridge=bridgeY1 interface=etherN
+# Exp 3 - switch (ether14: porta da if_e2 do tuxY4) e tuxY4
+/interface bridge port remove [find interface=ether14]
+/interface bridge port add bridge=bridgeY1 interface=ether14
 ifconfig if_e2 up ; ifconfig if_e2 172.16.Y1.253/24
 sysctl net.ipv4.ip_forward=1
 sysctl net.ipv4.icmp_echo_ignore_broadcasts=0
@@ -56,12 +56,12 @@ iptables -P FORWARD ACCEPT ; iptables -F FORWARD
 # Exp 4 - switch (ether24: porta da ether2 do RC) e RC (consola série, 115200)
 /interface bridge port remove [find interface=ether24]
 /interface bridge port add bridge=bridgeY1 interface=ether24
-/system reset-configuration no-defaults=yes
+/system reset-configuration
 /ip address add address=172.16.Y1.254/24 interface=ether2
 /ip address add address=172.16.1.Y1/24  interface=ether1
 /ip route add dst-address=0.0.0.0/0 gateway=172.16.1.254
 /ip route add dst-address=172.16.Y0.0/24 gateway=172.16.Y1.253   # ping tuxY3->RC: TTL 63
-/ip firewall nat add chain=srcnat action=masquerade out-interface=ether1
+# já vem de fábrica: /ip firewall nat add chain=srcnat action=masquerade out-interface=ether1
 /ip firewall nat disable 0            # passo 6: ping tuxY3->FTP sem resposta (passo 7)
 
 # Exp 4 - tuxes
@@ -90,7 +90,7 @@ cd ftp && make
 \end{lstlisting}
 
 \subsection*{B. Registos}\hypertarget{B}{}\alvo\addcontentsline{toc}{subsection}{B. Registos}
-\hypertarget{B1}{}\textbf{B1. Interfaces e MACs por bancada} (todas /24; MACs e portas lidos nas capturas, LLDP/CDP, exceto a ether24, anotada na bancada; ``n.r.'' = porta não registada)
+\hypertarget{B1}{}\textbf{B1. Interfaces e MACs por bancada} (todas /24; MACs e portas lidos nas capturas, LLDP/CDP; * = porta anotada na bancada; ``n.r.'' = porta não registada)
 \begin{center}\small
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}llllll@{}}\toprule
 Máquina & Interface & IP & MAC & Porta do switch & Desde\\\midrule
@@ -101,15 +101,15 @@ RC & ether2 & 172.16.36.254 (a 11/12) & 74:4d:28:ea:74:a5 & n.r. (bridge31) & Ex
 tux63 & if\_e1 & 172.16.60.1 & 8c:90:2d:fd:9a:47 & ether3 (bridge60) & Exp~2\\
 tux64 & if\_e1 & 172.16.60.254 & ec:75:0c:c2:17:49 & ether4 (bridge60) & Exp~2\\
 tux62 & if\_e1 & 172.16.61.1 & 8c:90:2d:fd:a6:09 & ether2 (bridge61) & Exp~2\\
-tux64 & if\_e2 & 172.16.61.253 & ec:75:0c:c2:3d:00 & n.r. (bridge61) & Exp~3\\\midrule
+tux64 & if\_e2 & 172.16.61.253 & ec:75:0c:c2:3d:00 & ether14* (bridge61) & Exp~3\\\midrule
 tux73 / tux74.e1 / tux74.e2 & if\_e1/e1/e2 & .70.1 / .70.254 / .71.253 & \ldots3c:ab / \ldots26:6a / \ldots2d:ca & n.r. & Exp~4\\
 tux72 / RC.ether2 & if\_e1 / ether2 & .71.1 / .71.254 & \ldots3c:d1 / 74:4d:28:eb:18:d0 & n.r. & Exp~4\\\midrule
 tux83 & if\_e1 & 172.16.80.1 & ec:75:0c:c2:51:c1 & ether3 (bridge80) & Exp~4\\
-tux84 & if\_e1 & 172.16.80.254 & 8c:86:dd:84:c0:2e & n.r. (bridge80) & Exp~4\\
-tux84 & if\_e2 & 172.16.81.253 & 8c:86:dd:84:da:a6 & n.r. (bridge81) & Exp~4\\
+tux84 & if\_e1 & 172.16.80.254 & 8c:86:dd:84:c0:2e & ether4* (bridge80) & Exp~4\\
+tux84 & if\_e2 & 172.16.81.253 & 8c:86:dd:84:da:a6 & ether14* (bridge81) & Exp~4\\
 tux82 & if\_e1 & 172.16.81.1 & ec:75:0c:c2:3c:f2 & ether2 (bridge81) & Exp~4\\
-RC & ether2 & 172.16.81.254 & 74:4d:28:eb:24:28 & ether24 (bridge81) & Exp~4\\
-RC & ether1 & 172.16.1.81 & --- & painel do lab. & Exp~4\\\bottomrule
+RC & ether2 & 172.16.81.254 & 74:4d:28:eb:24:28 & ether24* (bridge81) & Exp~4\\
+RC & ether1 & 172.16.1.81 & --- & tomada P8.24 (lab.) & Exp~4\\\bottomrule
 \end{tabular}}\end{center}
 Os MACs da bancada~7 começam todos por \texttt{ec:75:0c:c2:}, exceto o do RC.
 
