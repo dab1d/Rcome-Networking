@@ -51,9 +51,9 @@ iptables -P FORWARD ACCEPT ; iptables -F FORWARD
 # tuxY2: route add -net 172.16.Y0.0/24 gw 172.16.Y1.253
 # tuxY3: ping 172.16.Y1.253 -> TTL 64 ; ping 172.16.Y1.1 -> TTL 63 (um salto)
 
-# Exp 4 - switch: porta etherN, onde liga a ether2 do RC
-/interface bridge port remove [find interface=etherN]
-/interface bridge port add bridge=bridgeY1 interface=etherN
+# Exp 4 - switch: porta ether24, onde liga a ether2 do RC
+/interface bridge port remove [find interface=ether24]
+/interface bridge port add bridge=bridgeY1 interface=ether24
 
 # Exp 4 - RC (consola série, 115200)
 /system reset-configuration no-defaults=yes
@@ -90,7 +90,7 @@ cd ftp && make
 \end{lstlisting}
 
 \subsection*{B. Registos}\hypertarget{B}{}\alvo\addcontentsline{toc}{subsection}{B. Registos}
-\hypertarget{B1}{}\textbf{B1. Interfaces e MACs por bancada} (todas /24; MACs e portas lidos nas capturas, LLDP/CDP; ``n.r.'' = porta não registada)
+\hypertarget{B1}{}\textbf{B1. Interfaces e MACs por bancada} (todas /24; MACs e portas lidos nas capturas, LLDP/CDP, exceto a ether24, anotada na bancada; ``n.r.'' = porta não registada)
 \begin{center}\small
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}llllll@{}}\toprule
 Máquina & Interface & IP & MAC & Porta do switch & Desde\\\midrule
@@ -108,7 +108,7 @@ tux83 & if\_e1 & 172.16.80.1 & ec:75:0c:c2:51:c1 & ether3 (bridge80) & Exp~4\\
 tux84 & if\_e1 & 172.16.80.254 & 8c:86:dd:84:c0:2e & n.r. (bridge80) & Exp~4\\
 tux84 & if\_e2 & 172.16.81.253 & 8c:86:dd:84:da:a6 & n.r. (bridge81) & Exp~4\\
 tux82 & if\_e1 & 172.16.81.1 & ec:75:0c:c2:3c:f2 & ether2 (bridge81) & Exp~4\\
-RC & ether2 & 172.16.81.254 & 74:4d:28:eb:24:28 & n.r. (bridge81) & Exp~4\\
+RC & ether2 & 172.16.81.254 & 74:4d:28:eb:24:28 & ether24 (bridge81) & Exp~4\\
 RC & ether1 & 172.16.1.81 & --- & painel do lab. & Exp~4\\\bottomrule
 \end{tabular}}\end{center}
 Os MACs da bancada~7 começam todos por \texttt{ec:75:0c:c2:}, exceto o do RC.

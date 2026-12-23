@@ -2,10 +2,10 @@
 \subsection{Exp 4 --- Router comercial, ICMP Redirect e NAT (bancadas 6, 7, 8)}
 \Hd{Objetivo} Ligar a nossa rede à do laboratório com um router comercial (RC) e estudar o ICMP Redirect e o NAT.
 \Hd{Arquitetura} A da Figura~\ref{fig:topo}: o RC tem a \texttt{ether2} na bridgeY1 (172.16.Y1.254) e a \texttt{ether1} na rede do laboratório (172.16.1.Y1), onde está o servidor FTP. Os excertos são da bancada 8.
-\Hd{Comandos principais} No switch, juntar à \texttt{bridge81} a porta \texttt{etherN} onde liga a \texttt{ether2} do RC; no RC, os endereços, a rota por omissão e a rota para a rede do tux83; nos tuxes, rotas para as redes que faltam (completos no \anx{A3}):
+\Hd{Comandos principais} No switch, juntar à \texttt{bridge81} a porta \texttt{ether24}, onde liga a \texttt{ether2} do RC; no RC, os endereços, a rota por omissão e a rota para a rede do tux83; nos tuxes, rotas para as redes que faltam (completos no \anx{A3}):
 \begin{lstlisting}[style=prova]
-switch> /interface bridge port remove [find interface=etherN]
-switch> /interface bridge port add bridge=bridge81 interface=etherN
+switch> /interface bridge port remove [find interface=ether24]
+switch> /interface bridge port add bridge=bridge81 interface=ether24
 RC>     /ip address add address=172.16.81.254/24 interface=ether2
 RC>     /ip address add address=172.16.1.81/24 interface=ether1
 RC>     /ip route add dst-address=0.0.0.0/0 gateway=172.16.1.254
