@@ -193,7 +193,7 @@ Ficheiro (\texttt{labs/}) & Usado em\\\midrule
 \texttt{report/img/exp6-debito-simultaneo.png}, \texttt{exp6-rtt-tux33.png}, \texttt{exp6-inicio.png} & Figura~\ref{fig:debito}, \anx{B6}\\
 \texttt{report/scripts/simultaneo.py}, \texttt{rtt.py}, \texttt{graficos.py}, \texttt{extrai.sh} & Figura~\ref{fig:debito}, \anx{B6}\\
 \texttt{report/scripts/logs.sh} $\to$ \texttt{report/logs/exp1..6.txt} & \anx{E}\\
-\texttt{ftp/main.c} & Parte~1, \anx{F}\\
+\texttt{ftp/main.c} & Parte~1\\
 \texttt{img/exp1-tux33-arp-route.png} & \anx{A1}\\\bottomrule
 \end{tabularx}
 \normalsize
@@ -229,6 +229,3 @@ Prints do Wireshark e, a seguir, em texto, tramas citadas no relatório, extraí
 \print{exp6-zerowindow}{1}{O tux82 fica sem espaço e trava o servidor com \texttt{Win=0} (\capf{exp6-2-inicio-handshakes-zerowindow}).}{a6zw}
 \print{exp6-rst}{0.9}{Download interrompido no tux82: RST na ligação de dados e \texttt{426} na de controlo (\capf{exp6-4-fim-rst-426-fin}).}{a6rst}
 \lstinputlisting{logs/exp6.txt}
-
-\subsection*{F. Código-fonte da aplicação (\texttt{ftp/main.c})}\hypertarget{F}{}\addcontentsline{toc}{subsection}{F. Código-fonte da aplicação}
-\lstinputlisting[language=C,showstringspaces=false,columns=fullflexible,basicstyle=\ttfamily\footnotesize,numbers=left,numberstyle=\tiny\color{gray},keywordstyle=\bfseries,commentstyle=\itshape\color{gray}]{../../ftp/main.c}

@@ -1,6 +1,6 @@
 % !TEX root = ../relatorio.tex
 \section{Parte 1 --- Aplicação de download}
-\textbf{Arquitetura.} \texttt{ftp/main.c} (156 linhas, C99, só libc e sockets BSD) percorre o caso de uso do guia fase a fase~[1, s.~5]. Uma resposta inesperada chama \texttt{die(fase, msg)}, que escreve \texttt{erro na fase [fase]: \ldots} com a última linha do servidor e termina com código~1.
+\textbf{Arquitetura.} \texttt{ftp/main.c} (156 linhas, C99, só libc e sockets BSD) percorre o caso de uso do guia fase a fase. Uma resposta inesperada chama \texttt{die(fase, msg)}, que escreve \texttt{erro na fase [fase]: \ldots} com a última linha do servidor e termina com código~1.
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}lXl@{}}\toprule
@@ -13,7 +13,7 @@ type, pasv & \texttt{TYPE I}; \texttt{PASV}; porta de dados $=p_1\cdot256+p_2$; 
 retr & \texttt{RETR <path>} & 150/125\\
 transferência & lê o socket de dados até EOF e grava no CWD; lê a resposta final e envia \texttt{QUIT} & 226/250\\\bottomrule
 \end{tabularx}\end{center}
-\texttt{read\_reply} trata as respostas multi-linha (\texttt{ddd-}\ldots\ até \texttt{ddd\textvisiblespace})~[3, RFC 959 §4.2]; \texttt{command} esconde a password no ecrã.
+\texttt{read\_reply} trata as respostas multi-linha (\texttt{ddd-}\ldots\ até \texttt{ddd\textvisiblespace}) (RFC 959 §4.2); \texttt{command} esconde a password no ecrã.
 
 \textbf{Download bem-sucedido.} Foi feito no tux33 (bancada~3) a 11/12. Nessa aula o professor trocou a rede do tuxY3 para 172.16.35.0/24, para verificar que nos sabíamos adaptar. O comando \texttt{./download} \path{ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt} gravou \texttt{teste.txt} (6~bytes). A Figura~\ref{fig:ws} mostra a captura (\capf{exp6-tux33-ftp-teste-txt-basico}; output da aplicação no \anx{B2}):
 \begin{itemize}
