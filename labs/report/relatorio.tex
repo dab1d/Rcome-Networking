@@ -67,7 +67,7 @@
 \end{titlepage}
 \pagenumbering{roman}
 \section*{Resumo}
-Este relatório apresenta a aplicação \texttt{download}, um cliente FTP (RFC 959) em modo passivo, e o estudo de uma rede montada em seis experiências: dois tuxes Linux como hosts, um terceiro como router, um switch MikroTik dividido em duas bridges e um router comercial MikroTik com NAT. Cada pergunta do guia é respondida a partir das capturas do Wireshark, com o número da trama indicado como \#n. Concluímos que cada bridge é um domínio de broadcast próprio, que num salto L3 os IPs se mantêm e os MACs mudam, que sem NAT os endereços privados não têm caminho de volta e que uma segunda ligação TCP reduz para metade o débito da primeira.
+Este relatório apresenta a aplicação \texttt{download}, um cliente FTP (RFC 959) em modo passivo, e o estudo de uma rede montada em seis experiências: dois tuxes Linux como máquinas terminais, um terceiro como router, um switch MikroTik dividido em duas bridges e um router comercial MikroTik com NAT. Cada pergunta do guia é respondida a partir das capturas do Wireshark, com o número da trama indicado como \#n. Concluímos que cada bridge é um domínio de broadcast próprio, que num salto L3 os IPs se mantêm e os MACs mudam, que sem NAT os endereços privados não têm caminho de volta e que uma segunda ligação TCP reduz para metade o débito da primeira.
 
 \vspace{1em}
 \tableofcontents
@@ -75,7 +75,7 @@ Este relatório apresenta a aplicação \texttt{download}, um cliente FTP (RFC 9
 \pagenumbering{arabic}
 
 \section{Introdução}
-O trabalho tem duas partes~[1, s.~3]: (1) uma aplicação que descarrega um ficheiro por FTP a partir de um URL RFC 1738; (2) seis experiências que montam, passo a passo, a rede da Figura~\ref{fig:topo}, terminando com a aplicação a correr através dela. Por disponibilidade das bancadas, a Exp~1, o download da Parte~1 e os dois downloads simultâneos da Exp~6 foram feitos na bancada~3, as Exp~2--3 na bancada~6 e o resto das Exp~4--6 nas bancadas~7 e~8. Os endereços seguem o esquema do guia, com $Y$ = número da bancada; IPs, MACs e portas de cada máquina estão no \anx{B1}. Nos tuxes as interfaces chamam-se \texttt{if\_e1}/\texttt{if\_e2} (no guia, \texttt{eth1}/\texttt{eth2}).
+O trabalho tem duas partes~[1, s.~3]: (1) uma aplicação que descarrega um ficheiro por FTP a partir de um URL RFC 1738; (2) seis experiências que montam, passo a passo, a rede da Figura~\ref{fig:topo} e terminam com a aplicação a funcionar através dela. Por disponibilidade das bancadas, a Exp~1, o download da Parte~1 e os dois downloads simultâneos da Exp~6 foram feitos na bancada~3, as Exp~2--3 na bancada~6 e o resto das Exp~4--6 nas bancadas~7 e~8. Os endereços seguem o esquema do guia, com $Y$ = número da bancada; IPs, MACs e portas de cada máquina estão no \anx{B1}. Nos tuxes as interfaces chamam-se \texttt{if\_e1}/\texttt{if\_e2} (no guia, \texttt{eth1}/\texttt{eth2}).
 
 \begin{figure}[h]\centering
 \includegraphics[width=0.92\linewidth]{img/topologia-guiao.png}
@@ -94,7 +94,7 @@ O trabalho tem duas partes~[1, s.~3]: (1) uma aplicação que descarrega um fich
 \input{sec/exp6}
 
 \section{Conclusões}
-A aplicação \texttt{download} cumpre o caso de uso com duas ligações TCP (controlo e dados) e indica a fase em que falha. Na rede verificámos, a partir dos logs, que o ARP resolve o MAC do próximo salto e não o do destino final; que as bridges do switch são domínios de broadcast separados, que só um router liga; que num salto L3 os IPs se mantêm, os MACs mudam e o TTL desce; que o RC envia ICMP Redirect quando há um caminho melhor na mesma rede, mas é o host que decide se o aplica; e que sem NAT os endereços privados não têm caminho de volta. No TCP observámos o handshake com as opções atuais (SACK, window scale, IW10), a recuperação por SACK e fast retransmit e a partilha do débito: com o segundo download, o primeiro caiu de 74 para 38~MB/s. Em pormenores do Linux atual divergimos dos slides: CUBIC em vez de Reno, IW10 em vez de 1 MSS e fast retransmit só ao 7.º dup ACK (\anx{C}).
+A aplicação \texttt{download} cumpre o caso de uso com duas ligações TCP (controlo e dados) e indica a fase em que falha. Na rede verificámos, a partir das capturas, que o ARP resolve o MAC do próximo salto e não o do destino final; que as bridges do switch são domínios de broadcast separados, que só um router liga; que num salto L3 os IPs se mantêm, os MACs mudam e o TTL desce; que o RC envia ICMP Redirect quando há um caminho melhor na mesma rede, mas é a máquina que o recebe que decide se o aplica; e que sem NAT os endereços privados não têm caminho de volta. No TCP observámos o \emph{handshake} com as opções atuais (SACK, escala de janela, IW10), a recuperação por SACK e retransmissão rápida e a partilha do débito: com o segundo download, o primeiro caiu de 74 para 38~MB/s. Em pormenores do Linux atual divergimos dos slides: CUBIC em vez de Reno, IW10 em vez de 1 MSS e retransmissão rápida só ao 7.º ACK duplicado (\anx{C}).
 
 \section*{Referências}\alvo\addcontentsline{toc}{section}{Referências}
 \small

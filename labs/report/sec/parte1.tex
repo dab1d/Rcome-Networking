@@ -13,19 +13,19 @@ type, pasv & \texttt{TYPE I}; \texttt{PASV}; porta de dados $=p_1\cdot256+p_2$; 
 retr & \texttt{RETR <path>} & 150/125\\
 transferência & lê o socket de dados até EOF e grava no CWD; lê a resposta final e envia \texttt{QUIT} & 226/250\\\bottomrule
 \end{tabularx}\end{center}
-\texttt{read\_reply} trata as respostas multi-linha (\texttt{ddd-}\ldots\ até \texttt{ddd\textvisiblespace})~[3, RFC 959 §4.2]; \texttt{command} esconde a password no ecrã.
+\texttt{read\_reply} trata as respostas com várias linhas (\texttt{ddd-}\ldots\ até \texttt{ddd\textvisiblespace})~[3, RFC 959 §4.2]; \texttt{command} esconde a palavra-passe no ecrã.
 
-\Hd{Download bem-sucedido} Foi feito no tux33 (bancada~3) a 11/12. Nessa aula o professor trocou a rede do tuxY3 para 172.16.35.0/24, para verificar que nos sabíamos adaptar. O comando \texttt{./download} \path{ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt} gravou \texttt{teste.txt} (6~bytes). A Figura~\ref{fig:ws} mostra a captura (output da aplicação no \anx{B2}):
+\Hd{Download bem-sucedido} Foi feito no tux33 (bancada~3) a 11/12. Nessa aula o professor trocou a rede do tuxY3 para 172.16.35.0/24, para verificar que nos sabíamos adaptar. O comando \texttt{./download} \path{ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt} gravou \texttt{teste.txt} (6~bytes). A Figura~\ref{fig:ws} mostra a captura (saída da aplicação no \anx{B2}):
 \begin{itemize}
-\item \textbf{Ligação de controlo:} handshake para a porta 21 (\#21--23), \texttt{220} (\#24), \texttt{USER}/\texttt{331} e \texttt{PASS}/\texttt{230}; a password vai em claro (\#29).
+\item \textbf{Ligação de controlo:} \emph{handshake} para a porta 21 (\#21--23), \texttt{220} (\#24), \texttt{USER}/\texttt{331} e \texttt{PASS}/\texttt{230}; a palavra-passe vai em claro (\#29).
 \item \textbf{Modo passivo:} \texttt{TYPE I}/\texttt{200} e \texttt{PASV}$\to$\texttt{227 (172,16,1,10,153,73)}, ou seja porta $153\cdot256+73=39241$ (\#34).
 \item \textbf{Transferência:} a ligação de dados abre antes do \texttt{RETR} (\#35--38). Chegam os 6~bytes (\#39) e o FIN do servidor, que a aplicação lê como EOF (\#40).
 \item \textbf{Fim:} \texttt{226} (\#45), \texttt{QUIT}/\texttt{221} e FIN nos dois sentidos (\#47--51).
 \end{itemize}
-As respostas chegam com TTL~62, dois saltos (RC e tux34), e tudo demora 44~ms. O DNS não aparece porque usa a \texttt{if\_mng}. Testámos também os erros: password errada dá \texttt{[login] 530}, ficheiro inexistente \texttt{[retr] 550} e host inválido \texttt{[dns]}.
+As respostas chegam com TTL~62, dois saltos (RC e tux34), e tudo demora 44~ms. O DNS não aparece porque usa a \texttt{if\_mng}. Testámos também os erros: palavra-passe errada dá \texttt{[login] 530}, ficheiro inexistente \texttt{[retr] 550} e servidor inválido \texttt{[dns]}.
 
 \begin{figure}[h]\centering
 \includegraphics[width=0.9\linewidth]{img/exp6-tux33-wireshark-ftp.png}
-\caption{Wireshark no \texttt{if\_e1} do tux33 durante o download de \texttt{teste.txt} (tramas \#26--51; o handshake de controlo e o \texttt{220} estão em \#21--25).}\label{fig:ws}
+\caption{Wireshark no \texttt{if\_e1} do tux33 durante o download de \texttt{teste.txt} (tramas \#26--51; o \emph{handshake} de controlo e o \texttt{220} estão em \#21--25).}\label{fig:ws}
 \end{figure}
 

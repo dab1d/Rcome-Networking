@@ -6,7 +6,7 @@
 \begin{lstlisting}[style=prova]
 tux63$ ping -b 172.16.60.255                tux62$ ping -b 172.16.61.255
 \end{lstlisting}
-\Hd{Logs} Capturas no tux63 e no tux64 (broadcast do tux63) e no tux62 e no tux63 (broadcast do tux62).
+\Hd{Registos} Capturas no tux63 e no tux64 (broadcast do tux63) e no tux62 e no tux63 (broadcast do tux62).
 
 \Q{Como se configura a bridgeY0?}
 Na consola do switch, cria-se a bridge e, para cada porta, tira-se a porta da bridge por omissão e junta-se à nova. Para o tux63, ligado à \texttt{ether3}:
@@ -21,7 +21,7 @@ tux63  #6   CDP  Port ID: 60/ether3
 tux64  #24  CDP  Port ID: 60/ether4
 \end{lstlisting}
 
-\Q{Quantos domínios de broadcast existem? Como se conclui isso dos logs?}
+\Q{Quantos domínios de broadcast existem? Como se conclui isso dos registos?}
 Existem \textbf{dois}, um por bridge. Dentro da mesma bridge o broadcast chega: o pedido que o tux63 envia às 14:36:52 (\#157, id 0x15c1, seq 246) é a trama \#1 do tux64.
 \print{exp2-broadcast}{0.85}{O tux64 recebe os broadcasts do tux63.}{bc}
 Entre bridges não chega: o tux62 enviou 10 pedidos entre as 14:49:46 e as 14:49:56, e o tux63, a capturar das 14:49:21 às 14:50:03, não recebeu nenhum. A Figura~\ref{fig:sembc} vai até às 14:49:57 (\#22); as três tramas seguintes são também STP.

@@ -3,9 +3,9 @@
 \Hd{Objetivo} Configurar o DNS nos tuxes e observar a resolução de um nome.
 \Hd{Arquitetura} A mesma da Exp~4. O servidor DNS (10.227.20.3) está na rede de gestão, onde o tux83 é 10.227.20.83.
 \Hd{Comandos principais} O da primeira resposta e \texttt{ping nifeup.com}.
-\Hd{Log} Captura no tux83.
+\Hd{Registos} Captura no tux83.
 
-\Q{Como se configura o serviço DNS num host?}
+\Q{Como se configura o serviço DNS numa máquina?}
 Escreve-se o endereço do servidor em \texttt{/etc/resolv.conf}. O ping e a nossa aplicação passam logo a aceitar nomes.
 \begin{lstlisting}[style=prova]
 tux83$ echo "nameserver 10.227.20.3" > /etc/resolv.conf

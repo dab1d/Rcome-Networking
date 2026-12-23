@@ -85,7 +85,7 @@ cd ftp && make
 ./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/pub/pub/ubuntu-26.04-desktop-amd64.iso
 \end{lstlisting}
 
-\subsection*{B. Logs}\hypertarget{B}{}\alvo\addcontentsline{toc}{subsection}{B. Logs}
+\subsection*{B. Registos}\hypertarget{B}{}\alvo\addcontentsline{toc}{subsection}{B. Registos}
 \hypertarget{B1}{}\textbf{B1. Interfaces e MACs por bancada} (todas /24; MACs e portas lidos nas capturas, LLDP/CDP; ``n.r.'' = porta não registada)
 \begin{center}\small
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}llllll@{}}\toprule
@@ -109,7 +109,7 @@ RC & ether1 & 172.16.1.81 & --- & painel do lab. & Exp~4\\\bottomrule
 \end{tabular}}\end{center}
 Os MACs da bancada~7 começam todos por \texttt{ec:75:0c:c2:}, exceto o do RC.
 
-\hypertarget{B2}{}\textbf{B2. Download bem-sucedido no tux33 (Parte 1)}: output da aplicação (esquerda) e Wireshark (direita).
+\hypertarget{B2}{}\textbf{B2. Download bem-sucedido no tux33 (Parte 1)}: saída da aplicação (esquerda) e Wireshark (direita).
 \begin{center}\includegraphics[width=0.88\linewidth]{img/a1-a2-tux33-download-wireshark.png}\end{center}
 \begin{lstlisting}
 $ ./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt
@@ -127,7 +127,7 @@ ligação de dados: 172.16.1.10:39241
 ok: teste.txt (6 bytes)
 \end{lstlisting}
 
-\hypertarget{B3}{}\textbf{B3. ICMP Redirect} (tux82, redirects ligados, \#119): IP 172.16.81.254 $\to$ 172.16.81.1, TTL 64; ICMP tipo 5, código 1 (\emph{Redirect for host}); \emph{Gateway Address} 172.16.81.253; datagrama original embutido: 172.16.81.1 $\to$ 172.16.80.1, Echo Request \texttt{id=0x3d96}, seq 2.
+\hypertarget{B3}{}\textbf{B3. ICMP Redirect} (tux82, redirects ligados, \#119): IP 172.16.81.254 $\to$ 172.16.81.1, TTL 64; ICMP tipo 5, código 1 (\emph{Redirect for host}); \emph{Gateway Address} 172.16.81.253; datagrama original incluído: 172.16.81.1 $\to$ 172.16.80.1, Echo Request \texttt{id=0x3d96}, seq 2.
 
 \hypertarget{B4}{}\textbf{B4. Débito dos downloads simultâneos} (médias em MB/s; t=0 é o primeiro segmento de dados do tux33; perdas por segundo = \texttt{tcp.analysis.lost\_segment})
 \begin{center}\small
@@ -144,37 +144,37 @@ Só o tux32 & 24--34 s & --- & 116,0 & 116,0 & --- & 5,4\\\bottomrule
 \begin{tabular}{@{}lll@{}}\toprule
  & tux33 (:44599) & tux32 (:37371)\\\midrule
 Duração / bytes recebidos & 23,3 s / 1\,270\,487\,808 & 23,7 s / 2\,154\,239\,856\\
-Segmentos perdidos / dup ACKs & 201 / 605 & 138 / 413\\
-Fast retransmit / outras retransmissões & 114 / 7 & 109 / 0\\
-Zero window & 3 (no fim) & 4 (2 no arranque, 2 no fim)\\
-RTT do handshake & 0,6 ms & 1,8 ms\\
+Segmentos perdidos / ACKs duplicados & 201 / 605 & 138 / 413\\
+Retransmissões rápidas / outras & 114 / 7 & 109 / 0\\
+Janela nula & 3 (no fim) & 4 (2 no arranque, 2 no fim)\\
+RTT do \emph{handshake} & 0,6 ms & 1,8 ms\\
 TTL dos pacotes do servidor & 62 (RC + tux34) & 63 (só RC)\\\bottomrule
 \end{tabular}\end{center}
 Os segmentos capturados chegam a 63\,712~B apesar de MSS=1460: é o GRO do recetor, que junta segmentos antes do Wireshark. No cabo, cada segmento ocupa 1538~B: 8 preâmbulo + 14 Ethernet + 20 IP + 20 TCP + 12 opções + 1448 dados + 4 FCS + 12 intervalo entre tramas. O máximo de dados a 1~Gbit/s é, por isso, $125\cdot1448/1538\approx118$~MB/s.
 
 \hypertarget{B6}{}\textbf{B6. Arranque (bancada 8) e RTT (bancada 3) da ligação de dados}
 \begin{center}\includegraphics[width=0.7\linewidth]{img/exp6-inicio.png}\end{center}
-Último byte recebido e limite \emph{ack+janela} nos primeiros 0,8~s (escala log): IW10 e paragem a $\approx$100~kB por falta de janela (0,12~s no tux83; 0,65~s no tux82, com ZeroWindow na Figura~\ref{fig:a6zw}).
+Último byte recebido e limite \emph{ack+janela} nos primeiros 0,8~s (escala log): IW10 e paragem a $\approx$100~kB por falta de janela (0,12~s no tux83; 0,65~s no tux82, com janela nula na Figura~\ref{fig:a6zw}).
 
 \begin{center}\includegraphics[width=0.78\linewidth]{img/exp6-rtt-tux33.png}\end{center}
-RTT da ligação de dados do tux33, medido pelos timestamps TCP; as linhas vermelhas são segmentos perdidos. O tempo conta do início da captura (0,7~s antes do gráfico do débito): o RTT aumenta aos 12~s, quando entra o tux32.
+RTT da ligação de dados do tux33, medido pelas marcas temporais (\emph{timestamps}) do TCP; as linhas vermelhas são segmentos perdidos. O tempo conta do início da captura (0,7~s antes do gráfico do débito): o RTT aumenta aos 12~s, quando entra o tux32.
 
-\hypertarget{B7}{}\textbf{B7. Verificação do relógio entre capturas.} Para sobrepor as duas ligações é preciso que os relógios dos tuxes batam certo. Ambos saem pelo NAT do RC com o mesmo IP, e o servidor usa o mesmo relógio de TSval (1~kHz) para os dois. Entre os SYN-ACK de controlo das duas capturas, $\Delta$captura = 10,993~s e $\Delta$TSval = 10,992~s: a diferença é de $\approx$1~ms, muito menos do que as janelas de 100~ms do gráfico.
+\hypertarget{B7}{}\textbf{B7. Verificação do relógio entre capturas.} Para sobrepor as duas ligações é preciso que os relógios dos tuxes estejam sincronizados. Ambos saem pelo NAT do RC com o mesmo IP, e o servidor usa o mesmo relógio de TSval (1~kHz) para os dois. Entre os SYN-ACK de controlo das duas capturas, $\Delta$captura = 10,993~s e $\Delta$TSval = 10,992~s: a diferença é de $\approx$1~ms, muito menos do que as janelas de 100~ms do gráfico.
 
 \subsection*{C. Divergências entre fontes}\hypertarget{C}{}\alvo\addcontentsline{toc}{subsection}{C. Divergências entre fontes}
 \small
 \begin{itemize}
 \item RARP: o guia indica \texttt{0x8053}; os slides e o RFC 903 \texttt{0x8035} (correto).
-\item O \texttt{route -n} dos tuxes não mostra a rota do loopback (está na tabela \texttt{local}), ao contrário dos slides.
-\item O RC envia Redirects mesmo com \texttt{accept\_redirects=0} no host, e limita a taxa (RFC 1812 §4.3.2.8); o datagrama embutido traz TTL 63 (já decrementado).
-\item O Linux 3.6 removeu a cache de rotas que os slides mostram com \texttt{ip route show cache}: o redirect fica como exceção de \emph{next hop}, visível com \texttt{ip route get} (e de novo em \texttt{show cache} desde o 5.3).
-\item TCP: os slides usam Reno e cwnd inicial de 1 MSS; o servidor Linux usa CUBIC e IW10; o fast retransmit saiu ao 7.º dup ACK (SACK/RACK, RFC 8985) e não ao 3.º.
+\item O \texttt{route -n} dos tuxes não mostra a rota de \emph{loopback} (está na tabela \texttt{local}), ao contrário dos slides.
+\item O RC envia Redirects mesmo com \texttt{accept\_redirects=0} na máquina, e limita a taxa (RFC 1812 §4.3.2.8); o datagrama incluído traz TTL 63 (já decrementado).
+\item O Linux 3.6 removeu a cache de rotas que os slides mostram com \texttt{ip route show cache}: o redirect fica como exceção de próximo salto, visível com \texttt{ip route get} (e de novo em \texttt{show cache} desde o 5.3).
+\item TCP: os slides usam Reno e cwnd inicial de 1 MSS; o servidor Linux usa CUBIC e IW10; a retransmissão rápida saiu ao 7.º ACK duplicado (SACK/RACK, RFC 8985) e não ao 3.º.
 \item A aplicação envia o caminho inteiro num só \texttt{RETR}, em vez de um \texttt{CWD} por segmento (RFC 1738 §3.2.2), e não descodifica \texttt{\%xx}.
 \end{itemize}
 \normalsize
 
 \subsection*{D. Excertos das capturas}\hypertarget{D}{}\alvo\addcontentsline{toc}{subsection}{D. Excertos das capturas}
-Prints do Wireshark que completam os do texto, por experiência.
+Imagens do Wireshark que completam as do texto, por experiência.
 \par\smallskip\hypertarget{D1}{}\textbf{D1. Exp 1}\par\nobreak
 \print{exp1-detalhe-arp}{0.55}{Pedido ARP (\#13): EtherType \texttt{0x0806} e \emph{Target MAC} a zeros.}{a1arp}
 \print{exp1-detalhe-icmp}{0.55}{Primeiro ping (\#15): EtherType \texttt{0x0800}, \emph{Total Length} 84 e \emph{Protocol} 1.}{a1icmp}
