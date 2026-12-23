@@ -2,11 +2,15 @@
 \subsection{Exp 4 --- Router comercial, ICMP Redirect e NAT (bancadas 6, 7, 8)}
 \Hd{Objetivo} Ligar a nossa rede à do laboratório com um router comercial (RC) e estudar o ICMP Redirect e o NAT.
 \Hd{Arquitetura} A da Figura~\ref{fig:topo}: o RC tem a \texttt{ether2} na bridgeY1 (172.16.Y1.254) e a \texttt{ether1} na rede do laboratório (172.16.1.Y1), onde está o servidor FTP. Os excertos são da bancada 8.
-\Hd{Comandos principais} Endereços do RC e, nos tuxes, rotas para as redes que faltam (completos no \anx{A3}):
+\Hd{Comandos principais} No switch, juntar à \texttt{bridge81} a porta \texttt{etherN} onde liga a \texttt{ether2} do RC; no RC, os endereços, a rota por omissão e a rota para a rede do tux83; nos tuxes, rotas para as redes que faltam (completos no \anx{A3}):
 \begin{lstlisting}[style=prova]
-RC>    /ip address add address=172.16.81.254/24 interface=ether2
-RC>    /ip address add address=172.16.1.81/24 interface=ether1
-tux83$ route add -net 172.16.1.0/24 gw 172.16.80.254
+switch> /interface bridge port remove [find interface=etherN]
+switch> /interface bridge port add bridge=bridge81 interface=etherN
+RC>     /ip address add address=172.16.81.254/24 interface=ether2
+RC>     /ip address add address=172.16.1.81/24 interface=ether1
+RC>     /ip route add dst-address=0.0.0.0/0 gateway=172.16.1.254
+RC>     /ip route add dst-address=172.16.80.0/24 gateway=172.16.81.253
+tux83$  route add -net 172.16.1.0/24 gw 172.16.80.254
 \end{lstlisting}
 \Hd{Registos} Capturas no tux83 (pings com e sem NAT) e no tux82 (redirects desligados, \emph{off}, e ligados, \emph{on}).
 
