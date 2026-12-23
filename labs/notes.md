@@ -34,7 +34,9 @@ Ficheiros em `captures/expN/`. Exp 1 é da bancada 3 (`172.16.30.0/24`). Exp 2�
 | 6 | [exp6-3-dupack-fast-retransmit](captures/exp6/exp6-3-dupack-fast-retransmit.pcapng) | tux82 | recorte: dup ACKs e fast retransmit (só depois do 7.º dup ACK, fr. 32) |
 | 6 | [exp6-4-fim-rst-426-fin](captures/exp6/exp6-4-fim-rst-426-fin.pcapng) | tux82 | recorte: fim do download abortado (RST, `426`, FIN) |
 | 6 | [exp6-5-debito-por-100ms](captures/exp6/exp6-5-debito-por-100ms.csv) | tux82 | CSV `t_s,MB_por_s`: débito da ligação de dados em janelas de 100 ms |
-| 6 | `exp6-tux8{2,3}-ftp-rcom-iso-abortado.pcapng` | tux82/83 | download do ISO abortado (Ctrl-C); **não estão no git** (> 100 MB, `.gitignore`) e **já não estão no disco** (12/12). O relatório cita o do tux83 (fr. 264–281, 84993–84998); cópia provável no Drive como `salvar-t6.pcapng` (770 MB, não confirmado) |
+| 6 | `exp6-tux83-ftp-rcom-iso-abortado.pcapng` | tux83 | download do ISO abortado; é o `salvar-t6.pcapng` (770 MB, fora do git; em `~/Downloads` e no Drive). O do tux82 já não existe, só os recortes `exp6-1…4` |
+| 6 | `exp6-grande3.pcapng` · `david123.pcapng` | tux33/tux32 | **downloads simultâneos** de 11/12 na bancada 3 (o tux32 começa 11 s depois); 19 MB e 2,2 GB, fora do git, em `~/Downloads` (o `david123` também no Drive) |
+| 6 | [exp6-6-debito-simultaneo-por-100ms](captures/exp6/exp6-6-debito-simultaneo-por-100ms.csv) | tux33/tux32 | débito das duas ligações no mesmo eixo de tempo; gerado por `report/scripts/simultaneo.py` |
 
 ## Outros ficheiros
 
@@ -247,6 +249,6 @@ _Capturas:_ [exp6-5-debito-por-100ms](captures/exp6/exp6-5-debito-por-100ms.csv)
 
 ### 6.6 Is the throughput of a TCP data connection disturbed by the appearance of a second TCP connection? How?
 
-_Capturas:_ ver `report/drafts/exp5-6.md` (queda aos 10,25 s no tux83; a captura do tux82 **não** é a do fluxo concorrente)
+_Capturas:_ `exp6-grande3` (tux33) e `david123` (tux32), em simultâneo; ver `report/img/exp6-debito-simultaneo.png` e a Exp 6 do relatório
 
 > **Resposta:** _por responder_
