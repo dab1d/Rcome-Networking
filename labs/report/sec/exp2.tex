@@ -1,7 +1,7 @@
 % !TEX root = ../relatorio.tex
 \subsection{Exp 2 --- Duas bridges no switch (bancada 6)}
 \Hd{Objetivo} Dividir o switch em duas bridges e ver até onde chega um broadcast em cada uma.
-\Hd{Arquitetura} O tux63 (172.16.60.1) e o tux64 (172.16.60.254) ficam na \texttt{bridge60}; o tux62 (172.16.61.1) fica na \texttt{bridge61}. Os MACs e as portas estão no \anx{B1}.
+\Hd{Arquitetura} O tux63 (172.16.60.1) e a \texttt{if\_e1} do tux64 (172.16.60.254) ficam na \texttt{bridge60}; o tux62 (172.16.61.1) fica na \texttt{bridge61}, onde a \texttt{if\_e2} do tux64 (172.16.61.253) só entra na Exp~3. Os MACs e as portas estão no \anx{B1}.
 \Hd{Comandos principais} A configuração do switch está na primeira resposta. Nos tuxes usámos ping para o endereço de broadcast (completos no \anx{A2}):
 \begin{lstlisting}[style=prova]
 tux63$ ping -b 172.16.60.255                tux62$ ping -b 172.16.61.255
