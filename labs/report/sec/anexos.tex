@@ -174,33 +174,27 @@ RTT da ligação de dados do tux33, medido pelos timestamps TCP; as linhas verme
 \normalsize
 
 \subsection*{D. Excertos das capturas}\hypertarget{D}{}\alvo\addcontentsline{toc}{subsection}{D. Excertos das capturas}
-Prints do Wireshark e, a seguir, em texto, tramas citadas no relatório, extraídas com o \texttt{tshark}. Colunas: n.º da trama, origem $>$ destino (MAC e/ou IP), TTL, protocolo e resumo do Wireshark.
-\lstset{basicstyle=\ttfamily\scriptsize,columns=fixed,basewidth=3.6pt,breaklines=false}
+Prints do Wireshark que completam os do texto, por experiência.
 \par\smallskip\hypertarget{D1}{}\textbf{D1. Exp 1}\par\nobreak
-\print{exp1-detalhe-arp}{0.7}{Pedido ARP (\#13): EtherType \texttt{0x0806} e \emph{Target MAC} a zeros.}{a1arp}
-\print{exp1-detalhe-icmp}{0.7}{Primeiro ping (\#15): EtherType \texttt{0x0800}, \emph{Total Length} 84 e \emph{Protocol} 1.}{a1icmp}
-\lstinputlisting{logs/exp1.txt}
+\print{exp1-detalhe-arp}{0.55}{Pedido ARP (\#13): EtherType \texttt{0x0806} e \emph{Target MAC} a zeros.}{a1arp}
+\print{exp1-detalhe-icmp}{0.55}{Primeiro ping (\#15): EtherType \texttt{0x0800}, \emph{Total Length} 84 e \emph{Protocol} 1.}{a1icmp}
 \par\smallskip\hypertarget{D2}{}\textbf{D2. Exp 2}\par\nobreak
 \print{exp2-porta-tux63}{0.85}{Bridge e porta do tux63, anunciadas pelo switch por CDP.}{a2p63}
 \print{exp2-porta-tux64}{0.85}{Bridge e porta do tux64.}{a2p64}
 \print{exp2-tux63-envia}{1}{O tux63 envia os broadcasts que o tux64 recebe na Figura~\ref{fig:bc}.}{a2env63}
 \print{exp2-tux62-envia}{1}{Os 10 broadcasts do tux62, que não chegam ao tux63.}{a2env62}
-\lstinputlisting{logs/exp2.txt}
 \par\smallskip\hypertarget{D3}{}\textbf{D3. Exp 3}\par\nobreak
 \print{exp3-ttl}{1}{Pings do tux63 ao tux64 (TTL 64) e ao tux62 (TTL 63, um router pelo meio).}{a3ttl}
-\lstinputlisting{logs/exp3.txt}
 \par\smallskip\hypertarget{D4}{}\textbf{D4. Exp 4}\par\nobreak
 \print{exp4-redirect-off}{1}{Redirects desligados: depois do aviso (\#8), o tux82 continua a enviar para o RC (\#11).}{a4off}
 \print{exp4-detalhe-redirect}{0.6}{Conteúdo do Redirect (\#119).}{a4det}
 \print{exp4-ping-rc-nat}{0.85}{Pings do tux83 ao RC (TTL 63) e, com NAT, ao servidor FTP (TTL 62).}{a4nat}
-\print{exp4-sem-nat}{0.85}{Sem NAT, os 16 pings ao servidor FTP ficam sem resposta.}{a4sem}
-\lstinputlisting{logs/exp4.txt}
+\print{exp4-sem-nat}{0.75}{Sem NAT, os 16 pings ao servidor FTP ficam sem resposta.}{a4sem}
 \par\smallskip\hypertarget{D5}{}\textbf{D5. Exp 5}\par\nobreak
-\print{exp5-detalhe-resposta}{0.6}{Resposta DNS com os dois endereços de \texttt{nifeup.com} (\#972).}{a5det}
-\lstinputlisting{logs/exp5.txt}
+\print{exp5-detalhe-resposta}{0.42}{Resposta DNS com os dois endereços de \texttt{nifeup.com} (\#972).}{a5det}
 \par\smallskip\hypertarget{D6}{}\textbf{D6. Exp 6}\par\nobreak
 \print{exp6-ligacoes}{1}{Ligação de controlo (\#1--3) e de dados (\#15--17) no tux82.}{a6lig}
 \print{exp6-fases-tcp}{1}{Ligação de dados completa no tux33: estabelecimento, dados e terminação.}{a6fases}
+\print{exp6-dupack-completo}{1}{Recuperação de perdas da Figura~\ref{fig:dupack} até ao fim: a opção SACK (\texttt{SLE}/\texttt{SRE}) indica os blocos já recebidos e a \#39 confirma tudo.}{a6dup}
 \print{exp6-zerowindow}{1}{O tux82 fica sem espaço e trava o servidor com \texttt{Win=0}.}{a6zw}
 \print{exp6-rst}{0.9}{Download interrompido no tux82: RST na ligação de dados e \texttt{426} na de controlo.}{a6rst}
-\lstinputlisting{logs/exp6.txt}
