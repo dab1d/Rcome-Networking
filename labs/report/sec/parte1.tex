@@ -1,10 +1,10 @@
 % !TEX root = ../relatorio.tex
 \section{Parte 1 --- Aplicação de download}
-\textbf{Arquitetura.} \texttt{ftp/main.c} (156 linhas, C99, só libc e sockets BSD) percorre o caso de uso do guia fase a fase. Uma resposta inesperada chama \texttt{die(fase, msg)}, que escreve \texttt{erro na fase [fase]: \ldots} com a última linha do servidor e termina com código~1.
+\Hd{Arquitetura} \texttt{ftp/main.c} (156 linhas, C99, só libc e sockets BSD) percorre o caso de uso do guia fase a fase. Uma resposta inesperada chama \texttt{die(fase, msg)}, que escreve \texttt{erro na fase [fase]: \ldots} com a última linha do servidor e termina com código~1.
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}lXl@{}}\toprule
-Fase & O que faz & Respostas aceites\\\midrule
+\rowcolor{azul!12}\textbf{Fase} & \textbf{O que faz} & \textbf{Respostas aceites}\\\midrule
 URL & \texttt{parse\_url}: \texttt{ftp://[user:pass@]host/path}; sem credenciais usa \texttt{anonymous}; o nome local é o último segmento do caminho & ---\\
 dns & \texttt{gethostbyname(host)} & ---\\
 ligação & \texttt{socket}+\texttt{connect} à porta 21; \texttt{fdopen} para ler as respostas linha a linha & 220\\
@@ -15,7 +15,7 @@ transferência & lê o socket de dados até EOF e grava no CWD; lê a resposta f
 \end{tabularx}\end{center}
 \texttt{read\_reply} trata as respostas multi-linha (\texttt{ddd-}\ldots\ até \texttt{ddd\textvisiblespace}) (RFC 959 §4.2); \texttt{command} esconde a password no ecrã.
 
-\textbf{Download bem-sucedido.} Foi feito no tux33 (bancada~3) a 11/12. Nessa aula o professor trocou a rede do tuxY3 para 172.16.35.0/24, para verificar que nos sabíamos adaptar. O comando \texttt{./download} \path{ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt} gravou \texttt{teste.txt} (6~bytes). A Figura~\ref{fig:ws} mostra a captura (\capf{exp6-tux33-ftp-teste-txt-basico}; output da aplicação no \anx{B2}):
+\Hd{Download bem-sucedido} Foi feito no tux33 (bancada~3) a 11/12. Nessa aula o professor trocou a rede do tuxY3 para 172.16.35.0/24, para verificar que nos sabíamos adaptar. O comando \texttt{./download} \path{ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt} gravou \texttt{teste.txt} (6~bytes). A Figura~\ref{fig:ws} mostra a captura (output da aplicação no \anx{B2}):
 \begin{itemize}
 \item \textbf{Ligação de controlo:} handshake para a porta 21 (\#21--23), \texttt{220} (\#24), \texttt{USER}/\texttt{331} e \texttt{PASS}/\texttt{230}; a password vai em claro (\#29).
 \item \textbf{Modo passivo:} \texttt{TYPE I}/\texttt{200} e \texttt{PASV}$\to$\texttt{227 (172,16,1,10,153,73)}, ou seja porta $153\cdot256+73=39241$ (\#34).

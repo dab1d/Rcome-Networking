@@ -2,53 +2,72 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[portuguese,shorthands=off]{babel}   % shorthands=off: as aspas "..." ficam normais
-\usepackage[margin=2cm]{geometry}
-\usepackage{lmodern,microtype}
+\usepackage[margin=2cm,headsep=10pt]{geometry}
+\usepackage{lmodern,charter,inconsolata}   % texto Charter, código Inconsolata
+\usepackage[scaled=0.92]{helvet}           % títulos em Helvetica
+\usepackage{microtype}
 \usepackage{graphicx,booktabs,tabularx,enumitem,listings,xcolor,caption}
+\usepackage{titlesec,titletoc,fancyhdr,colortbl}
 \usepackage[hidelinks]{hyperref}
+
+% --- aspeto ---
+\definecolor{azul}{HTML}{1F4E79}
+\definecolor{fundo}{HTML}{F3F6F9}
+\hypersetup{colorlinks,allcolors=azul}
+\titleformat{\section}{\sffamily\bfseries\Large\color{azul}}{\thesection}{0.6em}{}[{\color{azul}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\sffamily\bfseries\large\color{azul}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt plus 4pt}{6pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 4pt}{3pt}
+\titlecontents{section}[0pt]{\addvspace{7pt}\sffamily\bfseries\color{azul}}{\makebox[1.6em][l]{\thecontentslabel}}{}{\hfill\contentspage}
+\titlecontents{subsection}[1.6em]{\addvspace{1.5pt}}{\makebox[2.4em][l]{\thecontentslabel}}{}{\ \titlerule*[0.7em]{.}\contentspage}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{gray}Redes de Computadores}
+\fancyhead[R]{\sffamily\footnotesize\color{gray}Configuração e Estudo de uma Rede}
+\fancyfoot[C]{\sffamily\footnotesize\color{gray}\thepage}
+\renewcommand{\headrule}{\color{gray!40}\hrule height 0.4pt}
+\setlength{\headheight}{14pt}
 
 \setlist{nosep,leftmargin=*}
 \emergencystretch=3em
 \setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
-\captionsetup{font=small,skip=3pt}
+\captionsetup{font=small,skip=3pt,labelfont={sf,bf,color=azul}}
 \lstset{basicstyle=\ttfamily\footnotesize,columns=flexible,breaklines=true,
-  frame=single,framerule=0.3pt,rulecolor=\color{gray!60},aboveskip=3pt,belowskip=3pt,
+  backgroundcolor=\color{fundo},frame=leftline,framerule=2pt,rulecolor=\color{azul!60},framesep=5pt,
+  xleftmargin=7pt,aboveskip=4pt,belowskip=4pt,
   literate={ç}{{\c{c}}}1 {ã}{{\~a}}1 {á}{{\'a}}1 {é}{{\'e}}1 {ó}{{\'o}}1 {õ}{{\~o}}1 {í}{{\'i}}1 {ú}{{\'u}}1 {â}{{\^a}}1 {ê}{{\^e}}1 {·}{{$\cdot$}}1 {→}{{$\rightarrow$}}1 {à}{{\`a}}1 {è}{{\`e}}1 {ô}{{\^o}}1 {É}{{\'E}}1 {Á}{{\'A}}1 {…}{{...}}3 {º}{{\textsuperscript{o}}}1}
 \usepackage{etoolbox}
-\BeforeBeginEnvironment{lstlisting}{\par\vskip 0pt plus 5\baselineskip\penalty-100\vskip 0pt plus -5\baselineskip}   % não partir excertos curtos entre páginas
+\newcommand{\cabe}{\par\ifdim\pagegoal<\maxdimen\ifdim\dimexpr\pagegoal-\pagetotal\relax<4\baselineskip\newpage\fi\fi}
+\BeforeBeginEnvironment{lstlisting}{\cabe}   % não partir excertos curtos entre páginas
 \lstdefinestyle{prova}{columns=fullflexible,keepspaces=true}   % excerto de captura por baixo de uma resposta
-\newcommand{\capf}[1]{\texttt{\small #1}}   % ficheiro de captura
 % print do Wireshark no sítio exato do texto: {ficheiro}{largura}{legenda}{label}
 \newcommand{\print}[4]{\par\smallskip\noindent\begin{minipage}{\linewidth}\centering
-  \includegraphics[width=#2\linewidth]{img/#1.png}\captionof{figure}{#3}\label{fig:#4}\end{minipage}\par\smallskip}
-\newcommand{\Q}[1]{\par\smallskip\textbf{#1}\ }
-\newcommand{\Hd}[1]{\textit{#1.}\ }          % campos pedidos pelo guia em cada experiência
+  {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fcolorbox{gray!50}{white}{\includegraphics[width=\dimexpr#2\linewidth-0.8pt\relax]{img/#1.png}}}\captionof{figure}{#3}\label{fig:#4}\end{minipage}\par\smallskip}
+\newcommand{\Q}[1]{\par\addvspace{6pt}{\raggedright\sffamily\bfseries\small\color{azul}#1\par}\nobreak}   % pergunta do guia
+\newcommand{\Hd}[1]{\par{\sffamily\bfseries\small #1.}\ }          % campos pedidos pelo guia em cada experiência
 
+\newcommand{\alvo}{\phantomsection}   % alvo do índice para títulos sem número
 \newcommand{\anx}[2][]{\hyperlink{#2}{Anexo#1~#2}}   % ligação para um anexo
 
 \begin{document}
 \pagenumbering{alph}   % páginas da capa com ids distintos (hyperref)
-\begin{titlepage}\centering
-{\large\scshape Faculdade de Engenharia da Universidade do Porto\par}\vspace{4pt}
-{Licenciatura em Engenharia Informática e Computação\par}
-\vfill
-{\Large Redes de Computadores\par}\vspace{14pt}
-\rule{\linewidth}{1pt}\par\vspace{16pt}
-{\Huge\bfseries Configuração e Estudo de\\[8pt] uma Rede de Computadores\par}\vspace{14pt}
-\rule{\linewidth}{1pt}\par\vspace{14pt}
+\begin{titlepage}\sffamily\raggedright
+{\large\color{gray}Faculdade de Engenharia da Universidade do Porto\par}\vspace{3pt}
+{\color{gray}Licenciatura em Engenharia Informática e Computação\par}
+\vspace*{\stretch{2}}
+{\Large\color{azul}Redes de Computadores\par}\vspace{12pt}
+{\fontsize{30}{37}\selectfont\bfseries\color{azul}Configuração e Estudo de\\ uma Rede de Computadores\par}\vspace{16pt}
+{\color{azul}\rule{5cm}{3pt}\par}\vspace{16pt}
 {\Large Relatório do 2.º Trabalho Laboratorial\par}
-\vfill
+\vspace*{\stretch{3}}
 {\large\begin{tabular}{@{}l@{\hspace{2.5em}}l@{}}
-David Ferreira & up202406798\\[4pt]
-Gonçalo Pinto & up202310411
-\end{tabular}\par}\vspace{18pt}
-{\large Turma 16\par}
-\vfill
-{\large Dezembro de 2026\par}
+\textbf{David Ferreira} & up202406798\\[4pt]
+\textbf{Gonçalo Pinto} & up202310411
+\end{tabular}\par}\vspace{14pt}
+{\large\color{gray}Turma 16 \enspace|\enspace Dezembro de 2026\par}
 \end{titlepage}
 \pagenumbering{roman}
 \section*{Resumo}
-Este relatório apresenta a aplicação \texttt{download}, um cliente FTP (RFC 959) em modo passivo, e o estudo de uma rede montada em seis experiências: dois tuxes Linux como hosts, um terceiro como router, um switch MikroTik dividido em duas bridges e um router comercial MikroTik com NAT. Cada pergunta do guia é respondida a partir das capturas do Wireshark, citadas como \capf{ficheiro\#trama}. Concluímos que cada bridge é um domínio de broadcast próprio, que num salto L3 os IPs se mantêm e os MACs mudam, que sem NAT os endereços privados não têm caminho de volta e que uma segunda ligação TCP reduz para metade o débito da primeira.
+Este relatório apresenta a aplicação \texttt{download}, um cliente FTP (RFC 959) em modo passivo, e o estudo de uma rede montada em seis experiências: dois tuxes Linux como hosts, um terceiro como router, um switch MikroTik dividido em duas bridges e um router comercial MikroTik com NAT. Cada pergunta do guia é respondida a partir das capturas do Wireshark, com o número da trama indicado como \#n. Concluímos que cada bridge é um domínio de broadcast próprio, que num salto L3 os IPs se mantêm e os MACs mudam, que sem NAT os endereços privados não têm caminho de volta e que uma segunda ligação TCP reduz para metade o débito da primeira.
 
 \vspace{1em}
 \tableofcontents
@@ -56,7 +75,7 @@ Este relatório apresenta a aplicação \texttt{download}, um cliente FTP (RFC 9
 \pagenumbering{arabic}
 
 \section{Introdução}
-O trabalho tem duas partes: (1) uma aplicação que descarrega um ficheiro por FTP a partir de um URL RFC 1738; (2) seis experiências que montam, passo a passo, a rede da Figura~\ref{fig:topo}, terminando com a aplicação a correr através dela. Por disponibilidade das bancadas, a Exp~1, o download da Parte~1 e os dois downloads simultâneos da Exp~6 foram feitos na bancada~3, as Exp~2--3 na bancada~6 e o resto das Exp~4--6 nas bancadas~7 e~8. Os endereços seguem o esquema do guia, com $Y$ = número da bancada; IPs, MACs e portas de cada máquina estão no \anx{B1}. Nos tuxes as interfaces chamam-se \texttt{if\_e1}/\texttt{if\_e2} (no guia, \texttt{eth1}/\texttt{eth2}). As capturas estão em \texttt{labs/captures/expN/} (lista no \anx{D}).
+O trabalho tem duas partes: (1) uma aplicação que descarrega um ficheiro por FTP a partir de um URL RFC 1738; (2) seis experiências que montam, passo a passo, a rede da Figura~\ref{fig:topo}, terminando com a aplicação a correr através dela. Por disponibilidade das bancadas, a Exp~1, o download da Parte~1 e os dois downloads simultâneos da Exp~6 foram feitos na bancada~3, as Exp~2--3 na bancada~6 e o resto das Exp~4--6 nas bancadas~7 e~8. Os endereços seguem o esquema do guia, com $Y$ = número da bancada; IPs, MACs e portas de cada máquina estão no \anx{B1}. Nos tuxes as interfaces chamam-se \texttt{if\_e1}/\texttt{if\_e2} (no guia, \texttt{eth1}/\texttt{eth2}).
 
 \begin{figure}[h]\centering
 \includegraphics[width=0.92\linewidth]{img/topologia-guiao.png}

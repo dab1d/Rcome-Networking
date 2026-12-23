@@ -6,10 +6,10 @@ cd "$(dirname "$0")/../.."          # labs/
 C=captures; O=report/logs; mkdir -p "$O"
 
 # Tramas de uma captura: nº | origem > destino | TTL | protocolo | info
-# $1 captura (sem .pcapng), $2 filtro de visualização, $3 'mac' para juntar os MACs
+# $1 captura (sem .pcapng), $2 título, $3 filtro de visualização, $4 'mac' para juntar os MACs
 ex() {
-  local f="$C/$1.pcapng" flt="$2" mode="${3:-ip}"
-  echo "## $1.pcapng"
+  local f="$C/$1.pcapng" flt="$3" mode="${4:-ip}"
+  echo "## $2"
   tshark -r "$f" -Y "$flt" -T fields -E separator='|' \
     -e frame.number -e eth.src -e eth.dst -e ip.src -e ip.dst -e ip.ttl -e _ws.col.Protocol -e _ws.col.Info |
   awk -F'|' -v m="$mode" '{
@@ -26,27 +26,27 @@ ex() {
   echo
 }
 
-ex exp1/arp-request-exp1-tux3 'frame.number in {13..18} || frame.number in {31, 32}' mac > "$O/exp1.txt"
+ex exp1/arp-request-exp1-tux3 'tux33' 'frame.number in {13..18} || frame.number in {31, 32}' mac > "$O/exp1.txt"
 
-{ ex exp2/ex2_tux3 'frame.number==1'
-  ex exp2/exp2-tux2-enviar-bc 'frame.number in {1, 2}'
-  ex exp2/exp2-tux4-receber-bc-3 'icmp' | head -5; echo
-  echo "## exp2/exp2-tux3-a-n-receber-bc-2.pcapng (protocolos de toda a captura)"
+{ ex exp2/ex2_tux3 'tux63' 'frame.number==1'
+  ex exp2/exp2-tux2-enviar-bc 'tux62 a enviar broadcasts' 'frame.number in {1, 2}'
+  ex exp2/exp2-tux4-receber-bc-3 'tux64 a receber os broadcasts do tux63' 'icmp' | head -5; echo
+  echo "## tux63 durante os broadcasts do tux62 (protocolos de toda a captura)"
   tshark -r "$C/exp2/exp2-tux3-a-n-receber-bc-2.pcapng" -T fields -e _ws.col.Protocol | sort | uniq -c |
     awk '{printf "  %-6s %s tramas\n",$2,$1} END{print "  ICMP   0 tramas"}'; } > "$O/exp2.txt"
 
-{ ex exp3/exp3-if_e1_tux4 'frame.number in {1..4}' mac
-  ex exp3/exp3-if_e2_tux4 'frame.number in {23..26}' mac; } > "$O/exp3.txt"
+{ ex exp3/exp3-if_e1_tux4 'tux64, if_e1' 'frame.number in {1..4}' mac
+  ex exp3/exp3-if_e2_tux4 'tux64, if_e2' 'frame.number in {23..26}' mac; } > "$O/exp3.txt"
 
-{ ex exp4/exp4-passo3-pings-good 'frame.number in {45, 46}' mac
-  ex exp4/exp4-passo4-tux82-redirects-off 'icmp && frame.number in {2..8}' mac
-  ex exp4/exp4-passo4-tux82-redirects-on 'icmp && frame.number in {114..122}' mac
-  ex exp4/exp4-passo3-tux83-pings 'frame.number in {43, 44}'
-  ex exp4/exp4-passo7-tux83-ping-ftp-sem-nat 'icmp && frame.number in {15..25}'; } > "$O/exp4.txt"
+{ ex exp4/exp4-passo3-pings-good 'bancada 6, pings com o RC' 'frame.number in {45, 46}' mac
+  ex exp4/exp4-passo4-tux82-redirects-off 'tux82, redirects desligados' 'icmp && frame.number in {2..8}' mac
+  ex exp4/exp4-passo4-tux82-redirects-on 'tux82, redirects ligados' 'icmp && frame.number in {114..122}' mac
+  ex exp4/exp4-passo3-tux83-pings 'tux83, com NAT' 'frame.number in {43, 44}'
+  ex exp4/exp4-passo7-tux83-ping-ftp-sem-nat 'tux83, sem NAT' 'icmp && frame.number in {15..25}'; } > "$O/exp4.txt"
 
-ex exp5/exp5-tux83-dns-nifeup-google 'frame.number in {970..977}' > "$O/exp5.txt"
+ex exp5/exp5-tux83-dns-nifeup-google 'tux83' 'frame.number in {970..977}' > "$O/exp5.txt"
 
-{ ex exp6/exp6-3-dupack-fast-retransmit 'frame.number in {13..17} || frame.number in {29..33} || frame.number==39'
-  ex exp6/exp6-4-fim-rst-426-fin 'frame.number in {8..13}'; } > "$O/exp6.txt"
+{ ex exp6/exp6-3-dupack-fast-retransmit 'tux82, ACKs duplicados e retransmissão' 'frame.number in {13..17} || frame.number in {29..33} || frame.number==39'
+  ex exp6/exp6-4-fim-rst-426-fin 'tux82, download interrompido' 'frame.number in {8..13}'; } > "$O/exp6.txt"
 
 wc -l "$O"/*.txt

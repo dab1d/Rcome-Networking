@@ -7,11 +7,11 @@
 tux33$ ifconfig if_e1 172.16.30.1/24        tux34$ ifconfig if_e1 172.16.30.254/24
 tux33$ arp -d 172.16.30.254                 tux33$ ping 172.16.30.254
 \end{lstlisting}
-\Hd{Log} \capf{exp1/arp-request-exp1-tux3}, captura no \texttt{if\_e1} do tux33. O número no início de cada linha é o da trama.
+\Hd{Log} Captura no \texttt{if\_e1} do tux33. O número no início de cada linha é o da trama.
 
 \Q{O que são os pacotes ARP e para que servem?}
 O ARP descobre o MAC de um vizinho a partir do seu IP. É preciso porque o ping indica um IP, mas a trama Ethernet precisa de um MAC de destino.
-\print{exp1-arp}{1}{ARP e primeiro ping no tux33 (\capf{arp-request-exp1-tux3}). O segundo par \emph{Source}/\emph{Destination} são sempre os MACs.}{arp}
+\print{exp1-arp}{1}{ARP e primeiro ping no tux33. O segundo par \emph{Source}/\emph{Destination} são sempre os MACs.}{arp}
 Na Figura~\ref{fig:arp}, o tux33 pergunta o MAC (\#13), o tux34 responde (\#14) e só depois sai o primeiro ping (\#15), porque tínhamos apagado a entrada do tux34.
 
 \Q{Quais são os endereços MAC e IP dos pacotes ARP e porquê?}

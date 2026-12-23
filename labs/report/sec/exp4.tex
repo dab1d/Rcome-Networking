@@ -8,7 +8,7 @@ RC>    /ip address add address=172.16.81.254/24 interface=ether2
 RC>    /ip address add address=172.16.1.81/24 interface=ether1
 tux83$ route add -net 172.16.1.0/24 gw 172.16.80.254
 \end{lstlisting}
-\par{\raggedright \Hd{Logs} \capf{exp4-passo3-tux83-pings}, \capf{exp4-passo4-tux82-redirects-off} e \capf{-on}, \capf{exp4-passo7-tux83-ping-ftp-sem-nat}.\par}
+\Hd{Logs} Capturas no tux83 (pings com e sem NAT) e no tux82 (redirects desligados, \emph{off}, e ligados, \emph{on}).
 
 \Q{Como se configura uma rota estática no router comercial?}
 Indica-se a rede de destino e o próximo salto. O RC precisa desta rota para responder à rede do tux83:
@@ -20,7 +20,7 @@ RC>  /ip route add dst-address=172.16.80.0/24 gateway=172.16.81.253
 O tux83 recebe a resposta do RC, com TTL 63 porque passou pelo tux84.
 
 \Q{Que caminhos seguem os pacotes, com e sem ICMP Redirect, e porquê?}
-O tux82 usa o RC como gateway para a rede do tux83, apesar de o tux84 ser um caminho mais curto. \textbf{Com os redirects desligados}, todos os pedidos passam pelo RC, e as respostas vêm diretamente do tux84 (print no \anx{E4}):
+O tux82 usa o RC como gateway para a rede do tux83, apesar de o tux84 ser um caminho mais curto. \textbf{Com os redirects desligados}, todos os pedidos passam pelo RC, e as respostas vêm diretamente do tux84 (print no \anx{D4}):
 \begin{lstlisting}[style=prova]
 off #7   tux82 -> RC      172.16.81.1 -> 172.16.80.1     Echo request seq=3
 off #8   RC    -> tux82   172.16.81.254 -> 172.16.81.1   Redirect, gateway 172.16.81.253
@@ -28,7 +28,7 @@ off #9   tux84 -> tux82   172.16.80.1 -> 172.16.81.1     Echo reply seq=3
 off #11  tux82 -> RC      172.16.81.1 -> 172.16.80.1     Echo request seq=4   (Redirect ignorado)
 \end{lstlisting}
 \textbf{Com os redirects ligados}, o tux82 envia primeiro para o RC (\#114, \#118), recebe o Redirect com o gateway 172.16.81.253 (\#119) e passa a enviar diretamente para o tux84 (\#121):
-\print{exp4-redirect-on}{1}{Ping do tux82 com os redirects ligados (\capf{exp4-passo4-tux82-redirects-on}). MACs: \texttt{ec:..:3c:f2} tux82, \texttt{74:..:24:28} RC, \texttt{8c:..:da:a6} tux84.}{redir}
+\print{exp4-redirect-on}{1}{Ping do tux82 com os redirects ligados. MACs: \texttt{ec:..:3c:f2} tux82, \texttt{74:..:24:28} RC, \texttt{8c:..:da:a6} tux84.}{redir}
 O RC envia o Redirect porque o pacote sai pela mesma interface por onde entrou: o tux84 está na rede do tux82. A opção \texttt{accept\_redirects} só decide se o tux82 segue o aviso.
 
 \Q{Como se configura o NAT no router comercial?}
@@ -39,7 +39,7 @@ RC>  /ip firewall nat disable 0
 \end{lstlisting}
 
 \Q{O que faz o NAT? O que acontece quando o tuxY3 faz ping ao servidor FTP com o NAT desligado, e porquê?}
-Nos pacotes que saem, o NAT troca o IP privado de origem pelo do RC (172.16.1.81) e guarda essa troca numa tabela; nas respostas, faz o inverso. Assim, vários computadores usam um só endereço. Sem NAT, o ping fica sem resposta (prints no \anx{E4}):
+Nos pacotes que saem, o NAT troca o IP privado de origem pelo do RC (172.16.1.81) e guarda essa troca numa tabela; nas respostas, faz o inverso. Assim, vários computadores usam um só endereço. Sem NAT, o ping fica sem resposta (prints no \anx{D4}):
 \begin{lstlisting}[style=prova]
 com NAT  #43  172.16.80.1 -> 172.16.1.10  Echo request
          #44  172.16.1.10 -> 172.16.80.1  Echo reply    TTL 62

@@ -8,7 +8,7 @@ tux64$ sysctl net.ipv4.ip_forward=1
 tux63$ route add -net 172.16.61.0/24 gw 172.16.60.254
 tux62$ route add -net 172.16.60.0/24 gw 172.16.61.253
 \end{lstlisting}
-\Hd{Logs} \capf{exp3\_tux3\_pings} (tux63), \capf{exp3-if\_e1\_tux4} e \capf{exp3-if\_e2\_tux4} (o mesmo ping visto nas duas interfaces do tux64; abaixo, \texttt{e1} e \texttt{e2}).
+\Hd{Logs} Captura no tux63 e o mesmo ping capturado nas duas interfaces do tux64 (abaixo, \texttt{e1} e \texttt{e2}).
 
 \Q{Que rotas existem nos tuxes e o que significam?}
 Cada tux tem uma rota para cada rede a que está ligado. O tux63 e o tux62 têm ainda a rota que criámos para a outra rede, através do tux64. São estas as rotas configuradas nas redes da experiência:
@@ -24,8 +24,8 @@ A rede de destino e a máscara, o \emph{gateway} (próximo salto; 0.0.0.0 se a r
 
 \Q{Que mensagens ARP se observam, com que MACs, e porquê?}
 Há um pedido e uma resposta em cada bridge, porque o ARP não atravessa o router (Figuras~\ref{fig:e1} e~\ref{fig:e2}).
-\print{exp3-e1}{1}{O ping do tux63 para o tux62 na \texttt{if\_e1} do tux64 (\capf{exp3-if\_e1\_tux4}). O segundo par \emph{Source}/\emph{Destination} são sempre os MACs.}{e1}
-\print{exp3-e2}{1}{O mesmo ping na \texttt{if\_e2} do tux64 (\capf{exp3-if\_e2\_tux4}).}{e2}
+\print{exp3-e1}{1}{O ping do tux63 para o tux62 na \texttt{if\_e1} do tux64. O segundo par \emph{Source}/\emph{Destination} são sempre os MACs.}{e1}
+\print{exp3-e2}{1}{O mesmo ping na \texttt{if\_e2} do tux64.}{e2}
 O tux63 pergunta pelo MAC do gateway (\texttt{ec:..:17:49}, tux64) e não pelo do tux62, que está noutra rede. Depois é o tux64 (\texttt{ec:..:3d:00}) que pergunta pelo tux62 (\texttt{8c:..:a6:09}).
 
 \Q{Que pacotes ICMP se observam, com que endereços IP e MAC, e porquê?}

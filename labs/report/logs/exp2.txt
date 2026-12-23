@@ -1,17 +1,17 @@
-## exp2/ex2_tux3.pcapng
+## tux63
     1  c4:ad:34:1c:8b:e5 > 01:80:c2:00:00:00     STP   RST. Root = 32768/0/c4:ad:34:1c:8b:e5 Cost = 0 Port = 0x0001
 
-## exp2/exp2-tux2-enviar-bc.pcapng
+## tux62 a enviar broadcasts
     1  172.16.61.1     > 172.16.61.255    64 ICMP  Echo (ping) request id=0x26df, seq=87
     2  c4:ad:34:1c:8b:e4 > 01:80:c2:00:00:00     STP   RST. Root = 32768/0/c4:ad:34:1c:8b:e4 Cost = 0 Port = 0x0001
 
-## exp2/exp2-tux4-receber-bc-3.pcapng
+## tux64 a receber os broadcasts do tux63
     1  172.16.60.1     > 172.16.60.255    64 ICMP  Echo (ping) request id=0x15c1, seq=246
     2  172.16.60.1     > 172.16.60.255    64 ICMP  Echo (ping) request id=0x15c1, seq=247
     3  172.16.60.1     > 172.16.60.255    64 ICMP  Echo (ping) request id=0x15c1, seq=248
     4  172.16.60.1     > 172.16.60.255    64 ICMP  Echo (ping) request id=0x15c1, seq=249
 
-## exp2/exp2-tux3-a-n-receber-bc-2.pcapng (protocolos de toda a captura)
+## tux63 durante os broadcasts do tux62 (protocolos de toda a captura)
   CDP    1 tramas
   LLDP   1 tramas
   MNDP   1 tramas

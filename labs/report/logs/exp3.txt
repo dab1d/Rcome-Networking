@@ -1,10 +1,10 @@
-## exp3/exp3-if_e1_tux4.pcapng
+## tux64, if_e1
     1  8c:90:2d:fd:9a:47               > ff:ff:ff:ff:ff:ff                   ARP   Who has 172.16.60.254? Tell 172.16.60.1
     2  ec:75:0c:c2:17:49               > 8c:90:2d:fd:9a:47                   ARP   172.16.60.254 is at ec:75:0c:c2:17:49
     3  8c:90:2d:fd:9a:47 172.16.60.1   > ec:75:0c:c2:17:49 172.16.61.1    64 ICMP  Echo (ping) request id=0x424c, seq=1
     4  ec:75:0c:c2:17:49 172.16.61.1   > 8c:90:2d:fd:9a:47 172.16.60.1    63 ICMP  Echo (ping) reply id=0x424c, seq=1
 
-## exp3/exp3-if_e2_tux4.pcapng
+## tux64, if_e2
    23  ec:75:0c:c2:3d:00               > ff:ff:ff:ff:ff:ff                   ARP   Who has 172.16.61.1? Tell 172.16.61.253
    24  8c:90:2d:fd:a6:09               > ec:75:0c:c2:3d:00                   ARP   172.16.61.1 is at 8c:90:2d:fd:a6:09
    25  ec:75:0c:c2:3d:00 172.16.60.1   > 8c:90:2d:fd:a6:09 172.16.61.1    63 ICMP  Echo (ping) request id=0x424c, seq=1
