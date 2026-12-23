@@ -75,11 +75,11 @@ Este relatório apresenta a aplicação \texttt{download}, um cliente FTP (RFC 9
 \pagenumbering{arabic}
 
 \section{Introdução}
-O trabalho tem duas partes: (1) uma aplicação que descarrega um ficheiro por FTP a partir de um URL RFC 1738; (2) seis experiências que montam, passo a passo, a rede da Figura~\ref{fig:topo}, terminando com a aplicação a correr através dela. Por disponibilidade das bancadas, a Exp~1, o download da Parte~1 e os dois downloads simultâneos da Exp~6 foram feitos na bancada~3, as Exp~2--3 na bancada~6 e o resto das Exp~4--6 nas bancadas~7 e~8. Os endereços seguem o esquema do guia, com $Y$ = número da bancada; IPs, MACs e portas de cada máquina estão no \anx{B1}. Nos tuxes as interfaces chamam-se \texttt{if\_e1}/\texttt{if\_e2} (no guia, \texttt{eth1}/\texttt{eth2}).
+O trabalho tem duas partes~[1, s.~3]: (1) uma aplicação que descarrega um ficheiro por FTP a partir de um URL RFC 1738; (2) seis experiências que montam, passo a passo, a rede da Figura~\ref{fig:topo}, terminando com a aplicação a correr através dela. Por disponibilidade das bancadas, a Exp~1, o download da Parte~1 e os dois downloads simultâneos da Exp~6 foram feitos na bancada~3, as Exp~2--3 na bancada~6 e o resto das Exp~4--6 nas bancadas~7 e~8. Os endereços seguem o esquema do guia, com $Y$ = número da bancada; IPs, MACs e portas de cada máquina estão no \anx{B1}. Nos tuxes as interfaces chamam-se \texttt{if\_e1}/\texttt{if\_e2} (no guia, \texttt{eth1}/\texttt{eth2}).
 
 \begin{figure}[h]\centering
 \includegraphics[width=0.92\linewidth]{img/topologia-guiao.png}
-\caption{Topologia final (Exp~4--6), retirada do guia do trabalho (slide~20). $Y$ é o número da bancada. As redes 172.16.Y0.0/24 e 172.16.Y1.0/24 são as \texttt{bridgeY0} e \texttt{bridgeY1} do mesmo switch MikroTik; o tuxY4 é o router Linux (\texttt{if\_e1} .Y0.254, \texttt{if\_e2} .Y1.253). A cinzento está a rede de gestão (\texttt{if\_mng}), com o DNS 10.227.20.3.}\label{fig:topo}
+\caption{Topologia final (Exp~4--6), retirada do guia~[1, s.~20]. $Y$ é o número da bancada. As redes 172.16.Y0.0/24 e 172.16.Y1.0/24 são as \texttt{bridgeY0} e \texttt{bridgeY1} do mesmo switch MikroTik; o tuxY4 é o router Linux (\texttt{if\_e1} .Y0.254, \texttt{if\_e2} .Y1.253). A cinzento está a rede de gestão (\texttt{if\_mng}), com o DNS 10.227.20.3.}\label{fig:topo}
 \end{figure}
 
 \input{sec/parte1}
@@ -95,6 +95,17 @@ O trabalho tem duas partes: (1) uma aplicação que descarrega um ficheiro por F
 
 \section{Conclusões}
 A aplicação \texttt{download} cumpre o caso de uso com duas ligações TCP (controlo e dados) e indica a fase em que falha. Na rede verificámos, a partir dos logs, que o ARP resolve o MAC do próximo salto e não o do destino final; que as bridges do switch são domínios de broadcast separados, que só um router liga; que num salto L3 os IPs se mantêm, os MACs mudam e o TTL desce; que o RC envia ICMP Redirect quando há um caminho melhor na mesma rede, mas é o host que decide se o aplica; e que sem NAT os endereços privados não têm caminho de volta. No TCP observámos o handshake com as opções atuais (SACK, window scale, IW10), a recuperação por SACK e fast retransmit e a partilha do débito: com o segundo download, o primeiro caiu de 74 para 38~MB/s. Em pormenores do Linux atual divergimos dos slides: CUBIC em vez de Reno, IW10 em vez de 1 MSS e fast retransmit só ao 7.º dup ACK (\anx{C}).
+
+\section*{Referências}\alvo\addcontentsline{toc}{section}{Referências}
+\small
+\begin{enumerate}[label={[\arabic*]}]
+\item M. Ricardo, F. B. Teixeira, E. N. Almeida, \emph{Lab 2 --- Computer Network Configuration}, guia v7.2, FEUP, 27/11/2026 (citado por slide, s.).
+\item Slides teóricos de Redes de Computadores, FEUP, 2026/27: NL = \emph{Network Layer}, MAC = \emph{MAC Sublayer}, TL = \emph{Transport Layer}, AL = \emph{Application Layer}.
+\item RFC 792 (ICMP), 826 (ARP), 894 (IP over Ethernet), 959 (FTP), 1035 (DNS), 1122 (requisitos dos hosts), 1738 (URL), 1812 (routers IPv4), 3022 (NAT), 5681 (controlo de congestionamento), 6928 (IW10), 7323 (window scale e timestamps), 8985 (RACK-TLP), 9293 (TCP), 9438 (CUBIC).
+\item MikroTik RouterOS: \emph{Bridging and Switching}, \emph{IP Routing}, \emph{NAT} (\url{https://help.mikrotik.com/docs/}); Linux kernel, \emph{IP Sysctl} (\url{https://docs.kernel.org/networking/ip-sysctl.html}).
+\item J. Kurose, K. Ross, \emph{Computer Networking: A Top-Down Approach}, 8.ª ed., Pearson, 2021; A. Tanenbaum, D. Wetherall, \emph{Computer Networks}, 5.ª ed., Pearson, 2011.
+\end{enumerate}
+\normalsize
 
 \clearpage
 \input{sec/anexos}
