@@ -19,7 +19,7 @@ Os dois últimos números do \texttt{227} dão a porta de dados: $154\cdot256+13
 
 
 \Q{Quais são as fases de uma ligação TCP?}
-Estabelecimento (SYN, SYN-ACK, ACK), transferência de dados e terminação (FIN nos dois sentidos). A ligação de dados do download de \texttt{teste.txt} mostra-as todas (imagem no \anx{D6}):
+Estabelecimento (SYN, SYN-ACK, ACK), transferência de dados e terminação (FIN nos dois sentidos). A ligação de dados do download de \texttt{teste.txt} mostra-as todas (imagem no \anx{C6}):
 \begin{lstlisting}[style=prova]
 #35-37  estabelecimento   SYN ; SYN, ACK ; ACK
 #39,42  dados             servidor envia 6 bytes ; tux33 responde Ack=7
@@ -29,7 +29,7 @@ Estabelecimento (SYN, SYN-ACK, ACK), transferência de dados e terminação (FIN
 \Q{Como funciona o ARQ do TCP? Que campos são relevantes e o que se vê nos registos?}
 O emissor numera os bytes (\emph{Sequence Number}) e o recetor diz qual é o próximo que espera (\emph{Acknowledgment Number}). Se faltar um bloco, o recetor repete o mesmo ACK e indica na opção SACK o que já recebeu; o emissor reenvia o que falta. Se não chegar nenhum ACK, reenvia ao fim de um tempo limite. O campo \emph{Window} diz quanto o recetor ainda pode receber.
 \print{exp6-dupack}{0.9}{ACKs duplicados e retransmissão no tux82.}{dupack}
-O segmento \#14 começa em 237473, mas faltam os bytes a partir de 195481. O tux82 repete \texttt{Ack=195481} sete vezes (\#15--29), o servidor reenvia esse bloco (\#32) e o \texttt{Ack=580649} (\#39, \anx{D6}) confirma que já chegou tudo.
+O segmento \#14 começa em 237473, mas faltam os bytes a partir de 195481. O tux82 repete \texttt{Ack=195481} sete vezes (\#15--29), o servidor reenvia esse bloco (\#32) e o \texttt{Ack=580649} (\#39, \anx{C6}) confirma que já chegou tudo.
 
 \Q{Como funciona o controlo de congestionamento? Que campos são relevantes? Como evoluiu o débito, e está de acordo com o mecanismo?}
 O emissor limita os bytes por confirmar com a janela de congestionamento (\emph{cwnd}). Começa pequena e cresce depressa (\emph{slow start}), depois cresce devagar, e é cortada quando há perdas. A \emph{cwnd} não vai em nenhum campo; o que se vê são os ACKs, que a fazem crescer, e os ACKs duplicados, que indicam perdas.

@@ -165,38 +165,26 @@ RTT da ligação de dados do tux33, medido pelas marcas temporais (\emph{timesta
 
 \hypertarget{B7}{}\textbf{B7. Verificação do relógio entre capturas.} Para sobrepor as duas ligações é preciso que os relógios dos tuxes estejam sincronizados. Ambos saem pelo NAT do RC com o mesmo IP, e o servidor usa o mesmo relógio de TSval (1~kHz) para os dois. Entre os SYN-ACK de controlo das duas capturas, $\Delta$captura = 10,993~s e $\Delta$TSval = 10,992~s: a diferença é de $\approx$1~ms, muito menos do que as janelas de 100~ms do gráfico.
 
-\subsection*{C. Divergências entre fontes}\hypertarget{C}{}\alvo\addcontentsline{toc}{subsection}{C. Divergências entre fontes}
-\small
-\begin{itemize}
-\item RARP: o guia indica \texttt{0x8053}; os slides e o RFC 903 \texttt{0x8035} (correto).
-\item O \texttt{route -n} dos tuxes não mostra a rota de \emph{loopback} (está na tabela \texttt{local}), ao contrário dos slides.
-\item O RC envia Redirects mesmo com \texttt{accept\_redirects=0} na máquina, e limita a taxa (RFC 1812 §4.3.2.8); o datagrama incluído traz TTL 63 (já decrementado).
-\item O Linux 3.6 removeu a cache de rotas que os slides mostram com \texttt{ip route show cache}: o redirect fica como exceção de próximo salto, visível com \texttt{ip route get} (e de novo em \texttt{show cache} desde o 5.3).
-\item TCP: os slides usam Reno e cwnd inicial de 1 MSS; o servidor Linux usa CUBIC e IW10; a retransmissão rápida saiu ao 7.º ACK duplicado (SACK/RACK, RFC 8985) e não ao 3.º.
-\item A aplicação envia o caminho inteiro num só \texttt{RETR}, em vez de um \texttt{CWD} por segmento (RFC 1738 §3.2.2), e não descodifica \texttt{\%xx}.
-\end{itemize}
-\normalsize
-
-\subsection*{D. Excertos das capturas}\hypertarget{D}{}\alvo\addcontentsline{toc}{subsection}{D. Excertos das capturas}
+\subsection*{C. Excertos das capturas}\hypertarget{C}{}\alvo\addcontentsline{toc}{subsection}{C. Excertos das capturas}
 Imagens do Wireshark que completam as do texto, por experiência.
-\par\smallskip\hypertarget{D1}{}\textbf{D1. Exp 1}\par\nobreak
+\par\smallskip\hypertarget{C1}{}\textbf{C1. Exp 1}\par\nobreak
 \print{exp1-detalhe-arp}{0.55}{Pedido ARP (\#13): EtherType \texttt{0x0806} e \emph{Target MAC} a zeros.}{a1arp}
 \print{exp1-detalhe-icmp}{0.55}{Primeiro ping (\#15): EtherType \texttt{0x0800}, \emph{Total Length} 84 e \emph{Protocol} 1.}{a1icmp}
-\par\smallskip\hypertarget{D2}{}\textbf{D2. Exp 2}\par\nobreak
+\par\smallskip\hypertarget{C2}{}\textbf{C2. Exp 2}\par\nobreak
 \print{exp2-porta-tux63}{0.85}{Bridge e porta do tux63, anunciadas pelo switch por CDP.}{a2p63}
 \print{exp2-porta-tux64}{0.85}{Bridge e porta do tux64.}{a2p64}
 \print{exp2-tux63-envia}{1}{O tux63 envia os broadcasts que o tux64 recebe na Figura~\ref{fig:bc}.}{a2env63}
 \print{exp2-tux62-envia}{1}{Os 10 broadcasts do tux62, que não chegam ao tux63.}{a2env62}
-\par\smallskip\hypertarget{D3}{}\textbf{D3. Exp 3}\par\nobreak
+\par\smallskip\hypertarget{C3}{}\textbf{C3. Exp 3}\par\nobreak
 \print{exp3-ttl}{1}{Pings do tux63 ao tux64 (TTL 64) e ao tux62 (TTL 63, um router pelo meio).}{a3ttl}
-\par\smallskip\hypertarget{D4}{}\textbf{D4. Exp 4}\par\nobreak
+\par\smallskip\hypertarget{C4}{}\textbf{C4. Exp 4}\par\nobreak
 \print{exp4-redirect-off}{1}{Redirects desligados: depois do aviso (\#8), o tux82 continua a enviar para o RC (\#11).}{a4off}
 \print{exp4-detalhe-redirect}{0.6}{Conteúdo do Redirect (\#119).}{a4det}
 \print{exp4-ping-rc-nat}{0.85}{Pings do tux83 ao RC (TTL 63) e, com NAT, ao servidor FTP (TTL 62).}{a4nat}
 \print{exp4-sem-nat}{0.75}{Sem NAT, os 16 pings ao servidor FTP ficam sem resposta.}{a4sem}
-\par\smallskip\hypertarget{D5}{}\textbf{D5. Exp 5}\par\nobreak
+\par\smallskip\hypertarget{C5}{}\textbf{C5. Exp 5}\par\nobreak
 \print{exp5-detalhe-resposta}{0.42}{Resposta DNS com os dois endereços de \texttt{nifeup.com} (\#972).}{a5det}
-\par\smallskip\hypertarget{D6}{}\textbf{D6. Exp 6}\par\nobreak
+\par\smallskip\hypertarget{C6}{}\textbf{C6. Exp 6}\par\nobreak
 \print{exp6-ligacoes}{1}{Ligação de controlo (\#1--3) e de dados (\#15--17) no tux82.}{a6lig}
 \print{exp6-fases-tcp}{1}{Ligação de dados completa no tux33: estabelecimento, dados e terminação.}{a6fases}
 \print{exp6-dupack-completo}{1}{Recuperação de perdas da Figura~\ref{fig:dupack} até ao fim: a opção SACK (\texttt{SLE}/\texttt{SRE}) indica os blocos já recebidos e a \#39 confirma tudo.}{a6dup}

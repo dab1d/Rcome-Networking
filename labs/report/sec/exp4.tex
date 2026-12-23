@@ -24,7 +24,7 @@ RC>  /ip route add dst-address=172.16.80.0/24 gateway=172.16.81.253
 O tux83 recebe a resposta do RC, com TTL 63 porque passou pelo tux84.
 
 \Q{Que caminhos seguem os pacotes, com e sem ICMP Redirect, e porquê?}
-O tux82 usa o RC como gateway para a rede do tux83, apesar de o tux84 ser um caminho mais curto. \textbf{Com os redirects desligados}, todos os pedidos passam pelo RC, e as respostas vêm diretamente do tux84 (imagem no \anx{D4}):
+O tux82 usa o RC como gateway para a rede do tux83, apesar de o tux84 ser um caminho mais curto. \textbf{Com os redirects desligados}, todos os pedidos passam pelo RC, e as respostas vêm diretamente do tux84 (imagem no \anx{C4}):
 \begin{lstlisting}[style=prova]
 off #7   tux82 -> RC      172.16.81.1 -> 172.16.80.1     Echo request seq=3
 off #8   RC    -> tux82   172.16.81.254 -> 172.16.81.1   Redirect, gateway 172.16.81.253
@@ -43,7 +43,7 @@ RC>  /ip firewall nat disable 0
 \end{lstlisting}
 
 \Q{O que faz o NAT? O que acontece quando o tuxY3 faz ping ao servidor FTP com o NAT desligado, e porquê?}
-Nos pacotes que saem, o NAT troca o IP privado de origem pelo do RC (172.16.1.81) e guarda essa troca numa tabela; nas respostas, faz o inverso. Assim, vários computadores usam um só endereço. Sem NAT, o ping fica sem resposta (imagens no \anx{D4}):
+Nos pacotes que saem, o NAT troca o IP privado de origem pelo do RC (172.16.1.81) e guarda essa troca numa tabela; nas respostas, faz o inverso. Assim, vários computadores usam um só endereço. Sem NAT, o ping fica sem resposta (imagens no \anx{C4}):
 \begin{lstlisting}[style=prova]
 com NAT  #43  172.16.80.1 -> 172.16.1.10  Echo request
          #44  172.16.1.10 -> 172.16.80.1  Echo reply    TTL 62
